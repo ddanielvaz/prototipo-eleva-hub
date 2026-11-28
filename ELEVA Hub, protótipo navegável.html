@@ -1,0 +1,1514 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ELEVA Hub · protótipo navegável</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F4F7;--surface:#FFFFFF;--surface-2:#F6F8FA;--ink:#15222F;--ink-2:#4A5867;--ink-3:#728090;--line:#DDE3E9;--line-2:#C6D0DA;
+  --blue:#0F6FB8;--blue-hover:#0C5E9D;--blue-ink:#0B5590;--blue-wash:#E3EEF8;--on-blue:#FFFFFF;
+  --amber:#E2A11B;--amber-wash:#FCF1D7;--amber-ink:#7A5300;
+  --green:#2A8350;--green-wash:#E1F2E8;--green-ink:#1E6A3F;
+  --coral:#C8472F;--coral-wash:#FBE6E0;--coral-ink:#A3361F;
+  --neg-bg:#1F2630;--neg-tile:#2A323D;--neg-line:#3A4552;--neg-ink:#ECF0F4;--neg-ink-2:#A6B2BF;--neg-blue:#3C9FE2;--neg-sky:#A3D2F3;--neg-amber:#F3BE33;--neg-coral:#EF6B4D;
+  --float:0 20px 60px rgba(15,34,54,.22);--overlay:rgba(14,24,36,.42);
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --display:"Space Grotesk","Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141B;--surface:#161F29;--surface-2:#1B2631;--ink:#E6ECF2;--ink-2:#AAB6C2;--ink-3:#808D9A;--line:#26323F;--line-2:#354454;
+    --blue:#4BA1E3;--blue-hover:#6AB2EA;--blue-ink:#8CC5F0;--blue-wash:#15304A;--on-blue:#06121D;
+    --amber:#F0B73C;--amber-wash:#3A2D10;--amber-ink:#F5D07C;
+    --green:#4DB77B;--green-wash:#143424;--green-ink:#86D6A6;
+    --coral:#EE7457;--coral-wash:#3D1D16;--coral-ink:#F5A08B;
+    --neg-bg:#0B1118;--neg-tile:#16202A;--neg-line:#26323E;
+    --float:0 20px 60px rgba(0,0,0,.5);--overlay:rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141B;--surface:#161F29;--surface-2:#1B2631;--ink:#E6ECF2;--ink-2:#AAB6C2;--ink-3:#808D9A;--line:#26323F;--line-2:#354454;
+  --blue:#4BA1E3;--blue-hover:#6AB2EA;--blue-ink:#8CC5F0;--blue-wash:#15304A;--on-blue:#06121D;
+  --amber:#F0B73C;--amber-wash:#3A2D10;--amber-ink:#F5D07C;
+  --green:#4DB77B;--green-wash:#143424;--green-ink:#86D6A6;
+  --coral:#EE7457;--coral-wash:#3D1D16;--coral-ink:#F5A08B;
+  --neg-bg:#0B1118;--neg-tile:#16202A;--neg-line:#26323E;
+  --float:0 20px 60px rgba(0,0,0,.5);--overlay:rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.012em;margin:0;line-height:1.2}
+p{margin:0}
+a{color:var(--blue-ink)}
+img,svg{max-width:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* shell */
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px;padding:22px 14px 18px;border-right:1px solid var(--line);background:var(--surface);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:var(--blue);color:var(--on-blue);display:grid;place-items:center;flex:none}
+.brand-name{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.05;letter-spacing:-.015em}
+.brand-sub{font-size:12px;color:var(--ink-3)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:14.5px}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--blue-wash);color:var(--blue-ink)}
+.nav svg{flex:none}
+.count{margin-left:auto;font-size:12px;font-weight:700;background:var(--amber);color:#2B1D00;border-radius:999px;padding:1px 7px;line-height:1.5}
+.persona{border:1px solid var(--line);border-radius:13px;padding:6px;display:flex;flex-direction:column;gap:2px}
+.persona-h{font-size:12.5px;color:var(--ink-3);padding:4px 8px 3px}
+.persona button{border:0;background:none;text-align:left;cursor:pointer;padding:8px 10px;border-radius:9px;color:var(--ink)}
+.persona button:hover{background:var(--surface-2)}
+.persona button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.persona b{display:block;font-size:13.5px;font-weight:600}
+.persona span{display:block;font-size:12px;opacity:.72}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:0 8px;font-size:12px;color:var(--ink-3)}
+.linkbtn{border:0;background:none;padding:0;cursor:pointer;color:var(--blue-ink);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;text-align:left;white-space:nowrap}
+.offered{display:flex;gap:6px;font-size:13px;color:var(--green-ink)}
+.offered svg{flex:none;margin-top:2px}
+.offered > div{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.offered .linkbtn{white-space:normal;font-size:13px}
+main{padding:32px clamp(18px,4vw,48px) 64px;min-width:0;outline:none}
+.wrap{max-width:1180px;margin:0 auto}
+.topbar,.tabbar{display:none}
+@media (max-width:880px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+  .topbar select{max-width:56%}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:4px 2px env(safe-area-inset-bottom,0px)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 7px;font-size:10.5px;font-weight:600;color:var(--ink-3);text-decoration:none;position:relative}
+  .tabbar a[aria-current="page"]{color:var(--blue-ink)}
+  .tabbar .count{position:absolute;top:1px;left:54%;margin:0;font-size:10px;padding:0 5px}
+  main{padding:22px 16px calc(92px + env(safe-area-inset-bottom,0px))}
+}
+
+/* type + bits */
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.ph h1{font-size:32px;letter-spacing:-.02em}
+.ph p{margin-top:6px;color:var(--ink-2);max-width:64ch}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sec-h h2{font-size:18px}
+.muted{color:var(--ink-3)}
+.small{font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.pad{padding:22px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:9px;border:1px solid transparent;font:600 14px/1.1 var(--sans);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--blue);color:var(--on-blue)}
+.btn-primary:hover{background:var(--blue-hover)}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line-2)}
+.btn-ghost:hover{border-color:var(--ink-3)}
+.btn-warn{background:var(--surface);color:var(--coral-ink);border-color:var(--coral)}
+.btn-sm{min-height:32px;padding:0 12px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--ink-2);flex:none}
+.cc{display:inline-block;font:700 10.5px/1 var(--sans);letter-spacing:.04em;padding:3px 5px 2px;border-radius:4px;border:1px solid var(--line-2);color:var(--ink-2);vertical-align:1px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.pill.wait{background:var(--amber-wash);color:var(--amber-ink)}
+.pill.decide{background:var(--blue-wash);color:var(--blue-ink)}
+.pill.run{background:var(--surface-2);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.pill.done{background:var(--green-wash);color:var(--green-ink)}
+.pill.out{background:var(--coral-wash);color:var(--coral-ink)}
+.pill.real{background:var(--ink);color:var(--surface)}
+.tag{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--surface-2);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);font-size:13.5px;color:var(--ink-2)}
+.note svg{flex:none;margin-top:1px}
+.note.warn{background:var(--amber-wash);border-color:transparent;color:var(--amber-ink)}
+.note.blue{background:var(--blue-wash);border-color:transparent;color:var(--blue-ink)}
+.note.out{background:var(--coral-wash);border-color:transparent;color:var(--coral-ink)}
+.note.ok{background:var(--green-wash);border-color:transparent;color:var(--green-ink)}
+.input,select.input{width:100%;min-height:40px;border:1px solid var(--line-2);border-radius:9px;padding:8px 11px;font:15px/1.4 var(--sans);background:var(--surface);color:var(--ink)}
+.input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-wash)}
+textarea.input{min-height:92px;resize:vertical}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f label,.f .lab{font-size:13px;font-weight:600;color:var(--ink-2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.form-grid{grid-template-columns:1fr}}
+
+/* home */
+.home-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1100px){.home-grid{grid-template-columns:minmax(0,1fr)}}
+.compose{padding:30px;display:flex;flex-direction:column;gap:16px}
+.compose h1{font-size:36px;letter-spacing:-.025em;line-height:1.08}
+.compose .lede{color:var(--ink-2);max-width:60ch}
+.ask{width:100%;min-height:124px;resize:vertical;border:1px solid var(--line-2);border-radius:13px;padding:15px 16px;font:16.5px/1.5 var(--sans);background:var(--surface-2);color:var(--ink)}
+.ask:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-wash);background:var(--surface)}
+.compose-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.inline-f{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.inline-f select{min-height:38px;border:1px solid var(--line-2);border-radius:9px;padding:6px 10px;font:500 14px var(--sans);background:var(--surface);color:var(--ink)}
+.ai-status{font-size:13px;color:var(--ink-3);display:flex;align-items:flex-start;gap:8px}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none;margin-top:6px}
+.ai-dot.on{background:var(--green)}
+.ai-dot.wait{background:var(--amber)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:7px 13px;font:500 13.5px/1.25 var(--sans);color:var(--ink);cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--blue);color:var(--blue-ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chips-h{font-size:13px;color:var(--ink-3);margin-bottom:-6px}
+.rule{font-size:13.5px;color:var(--ink-2);border-left:3px solid var(--blue);padding:2px 0 2px 12px}
+
+/* the chain explainer */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:4px;position:relative}
+.step{position:relative;padding:0 14px 0 0}
+.step::before{content:"";position:absolute;top:15px;left:34px;right:4px;height:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step-n{width:32px;height:32px;border-radius:50%;border:2px solid var(--blue);display:grid;place-items:center;font:600 14px var(--display);color:var(--blue-ink);background:var(--surface);position:relative}
+.step h3{font-size:15px;margin:10px 0 2px}
+.step p{font-size:13px;color:var(--ink-2);line-height:1.45}
+@media (max-width:760px){.steps{grid-template-columns:1fr 1fr;row-gap:18px}.step::before{display:none}}
+
+.presence{margin-top:22px}
+.pres-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.pres-grid > div{padding:14px 14px 4px 0}
+.pres-grid h3{font-size:14px;display:flex;align-items:center;gap:8px}
+.pres-grid ul{list-style:none;margin:8px 0 0;padding:0;font-size:13.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px}
+@media (max-width:900px){.pres-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* rows */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:13px 6px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row:hover{background:var(--surface-2)}
+.row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row-id{font:600 12.5px var(--display);color:var(--ink-3)}
+.row-title{font-weight:600;font-size:14.5px;line-height:1.35}
+.row-meta{font-size:13px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.row-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.row-wide{grid-template-columns:minmax(0,1fr) 120px 200px}
+.row:not(.row-wide){grid-template-columns:minmax(0,1fr)}
+.row:not(.row-wide) .row-side{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media (max-width:760px){.row-wide{grid-template-columns:minmax(0,1fr) auto}.row-wide .row-chain{display:none}}
+.empty{padding:22px 6px;color:var(--ink-3);font-size:14px}
+
+/* chain svg */
+.ch-ring{stroke-width:2}
+.ch-ring.done{fill:var(--blue);stroke:var(--blue)}
+.ch-ring.cur{fill:var(--amber-wash);stroke:var(--amber);stroke-width:3}
+.ch-ring.todo,.ch-ring.off{fill:var(--surface);stroke:var(--line-2);stroke-dasharray:5 5}
+.ch-ring.off{opacity:.5}
+.ch-check{fill:none;stroke:var(--on-blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ch-num{font:600 15px var(--display);text-anchor:middle;dominant-baseline:central;fill:var(--ink-3)}
+.ch-num.cur{fill:var(--amber-ink)}
+.ch-link{stroke:var(--line-2);stroke-width:2;stroke-dasharray:4 5}
+.ch-link.on{stroke:var(--blue);stroke-dasharray:none}
+.ch-link.brk{stroke:var(--coral);stroke-dasharray:3 4}
+.ch-x{stroke:var(--coral);stroke-width:3.5;stroke-linecap:round}
+.ch-lab{font:600 14.5px var(--display);text-anchor:middle;fill:var(--ink)}
+.ch-lab.off{fill:var(--ink-3)}
+.ch-sub{font:500 12px var(--sans);text-anchor:middle;fill:var(--ink-2)}
+.ch-loop{fill:none;stroke:var(--line-2);stroke-width:2;stroke-dasharray:5 6}
+.ch-loop.on{stroke:var(--green);stroke-dasharray:none;stroke-width:2.5}
+.ch-loop.on.draw{stroke-dasharray:820;stroke-dashoffset:820;animation:draw 1.3s .35s ease forwards}
+.ch-loop-head{fill:var(--line-2)}
+.ch-loop-head.on{fill:var(--green)}
+.ch-loop-lab{font:500 12.5px var(--sans);text-anchor:middle;fill:var(--ink-3)}
+.ch-loop-lab.on{fill:var(--green-ink);font-weight:600}
+.mini .ch-ring{stroke-width:1.6}
+.mini .ch-ring.cur{stroke-width:2.2}
+.mini .ch-ring.todo,.mini .ch-ring.off{stroke-dasharray:2 2}
+.mini .ch-link{stroke-width:1.6;stroke-dasharray:2 3}
+.mini .ch-link.on{stroke-dasharray:none}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.2,.9,.3,1.35)}
+@keyframes pop{from{transform:scale(.4);opacity:.2}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.chain-wrap{overflow-x:auto;margin:6px -6px 0;padding:0 6px}
+.chain-wrap svg{min-width:560px;width:100%;max-width:780px;height:auto;display:block;margin:0 auto}
+.chain-c,.cc-loop{display:none}
+.cc-col{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;gap:4px;min-width:0}
+.cc-col::after{content:"";position:absolute;top:16px;left:calc(50% + 19px);right:calc(-50% + 19px);height:2px;background:var(--line-2)}
+.cc-col:last-child::after{display:none}
+.cc-col.lnk-on::after{background:var(--blue)}
+.cc-col.lnk-brk::after{background:var(--coral);height:3px}
+.cc-ring{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--display);border:2px dashed var(--line-2);color:var(--ink-3);background:var(--surface);position:relative;z-index:1}
+.cc-col.done .cc-ring{background:var(--blue);border:2px solid var(--blue);color:var(--on-blue)}
+.cc-col.cur .cc-ring{background:var(--amber-wash);border:3px solid var(--amber);color:var(--amber-ink)}
+.cc-col.off .cc-ring{opacity:.5}
+.cc-col b{font:600 11px var(--display)}
+.cc-col small{font-size:10.5px;color:var(--ink-2);line-height:1.25;overflow-wrap:anywhere}
+@media (max-width:640px){.chain-wrap{display:none}.chain-c{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 0 2px}.cc-loop{display:block;font-size:12.5px;color:var(--ink-3);text-align:center;padding:8px 0 6px}.cc-loop.on{color:var(--green-ink);font-weight:600}}
+
+/* cards */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.search{position:relative;flex:1 1 260px;max-width:420px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+.search input{padding-left:36px}
+.filters select.input{width:auto;min-width:170px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;text-align:left;min-width:0}
+.card-un{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);flex-wrap:wrap}
+.card h3{font-size:17px;line-height:1.28}
+.card p{color:var(--ink-2);font-size:14px}
+.card .btns{margin-top:auto}
+.spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0;background:var(--surface-2)}
+.spec > div{padding:8px 10px;border-left:1px solid var(--line);min-width:0}
+.spec > div:first-child{border-left:0}
+.spec dt{font-size:11.5px;color:var(--ink-3)}
+.spec dd{margin:2px 0 0;font-weight:600;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+.rep{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+.star{color:var(--amber)}
+.occ{display:flex;flex-direction:column;gap:6px}
+.occ-bar{height:8px;border-radius:999px;background:var(--amber);overflow:hidden;display:flex}
+.occ-bar i{display:block;background:var(--blue);height:100%}
+.occ-txt{font-size:13px;color:var(--ink-2)}
+.evid{border-left:3px solid var(--ink);padding:2px 0 2px 11px;font-size:13.5px;color:var(--ink)}
+.gate{display:flex;flex-direction:column;gap:6px;min-width:240px;max-width:340px}
+.gate-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.gate-bar i{display:block;height:100%;background:var(--green)}
+.gate small{font-size:12.5px;color:var(--ink-3)}
+
+/* match */
+.quote{font-size:16px;line-height:1.5;padding:16px 18px;border-radius:13px;background:var(--surface);border:1px solid var(--line)}
+.quote small{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--ink-3);flex-wrap:wrap}
+.understood{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.req{display:flex;flex-wrap:wrap;gap:6px}
+.match{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.match-score{font:700 36px/1 var(--display);color:var(--blue);letter-spacing:-.03em}
+.match-score small{display:block;font:500 12px/1.3 var(--sans);color:var(--ink-3);margin-top:6px;letter-spacing:0}
+.match.low .match-score{color:var(--ink-3)}
+.match-body{display:flex;flex-direction:column;gap:10px;min-width:0}
+.match h3{font-size:18px}
+.why{font-size:14.5px;color:var(--ink)}
+@media (max-width:560px){.match{grid-template-columns:1fr;gap:8px}.match-score{font-size:28px}.match-score small{display:inline;margin-left:6px}}
+.combo{padding:20px;border-radius:16px;background:var(--blue-wash);color:var(--ink);display:flex;flex-direction:column;gap:10px}
+.combo-units{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}
+.combo-plus{font:700 18px var(--display);color:var(--blue-ink)}
+.gapbox{padding:20px;border-radius:16px;background:var(--amber-wash);display:flex;flex-direction:column;gap:10px}
+.gapbox h3{font-size:17px;color:var(--ink)}
+.spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--blue-wash);border-top-color:var(--blue);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{display:flex;align-items:center;gap:14px;padding:22px;border-radius:16px;border:1px dashed var(--line-2);background:var(--surface)}
+
+/* detail */
+.back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--blue-ink);font-weight:600;font-size:14px;cursor:pointer;padding:0;margin-bottom:14px}
+.d-head{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.d-head h1{font-size:28px;letter-spacing:-.02em}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.route b{color:var(--ink);font-weight:600}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;align-items:start;margin-top:18px}
+.detail .act{position:sticky;top:20px}
+@media (max-width:1040px){.detail{grid-template-columns:minmax(0,1fr)}.detail .act{position:static;order:-1}}
+.act{padding:20px;display:flex;flex-direction:column;gap:14px}
+.act h2{font-size:18px}
+.owner{font-size:12.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.countdown{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--amber-ink);background:var(--amber-wash);border-radius:9px;padding:9px 12px}
+.countdown.urg{background:var(--coral-wash);color:var(--coral-ink)}
+.cmp{display:grid;grid-template-columns:auto 1fr 1fr;border:1px solid var(--line);border-radius:11px;overflow:hidden;font-size:13.5px}
+.cmp > div{padding:8px 10px;border-top:1px solid var(--line)}
+.cmp > div:nth-child(-n+3){border-top:0;background:var(--surface-2);font-weight:600;font-size:12.5px;color:var(--ink-2)}
+.cmp .k{color:var(--ink-3)}
+.diff{font-size:13.5px;font-weight:600}
+.diff.up{color:var(--coral-ink)}
+.diff.down{color:var(--green-ink)}
+.diff.mid{color:var(--amber-ink)}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radios label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
+.radios input{accent-color:var(--blue)}
+.radios label:has(input:checked){border-color:var(--blue);background:var(--blue-wash);color:var(--blue-ink)}
+.stars{display:flex;gap:2px}
+.stars button{border:0;background:none;cursor:pointer;font-size:26px;line-height:1;color:var(--line-2);padding:2px}
+.stars button.on{color:var(--amber)}
+.big-money{font:700 30px/1.1 var(--display);letter-spacing:-.02em;color:var(--green-ink)}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.tl li::before{content:"";position:absolute;left:6px;top:16px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child{padding-bottom:0}
+.tl li:last-child::before{display:none}
+.tl .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--blue);background:var(--surface);margin-top:4px}
+.tl .dot.out{border-color:var(--coral)}
+.tl .dot.ok{background:var(--green);border-color:var(--green)}
+.tl .dot.sys{border-color:var(--ink-3)}
+.tl-when{font-size:12.5px;color:var(--ink-3)}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:14px;margin:0}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0}
+@media (max-width:520px){.kv{grid-template-columns:1fr;gap:2px}.kv dd{margin-bottom:8px}}
+
+/* switch */
+.switch{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;cursor:pointer;padding:12px 14px;border:1px solid var(--line);border-radius:11px}
+.switch input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line-2);position:relative;cursor:pointer;margin:0;grid-row:span 2;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--coral)}
+.switch input:checked::after{left:19px}
+.switch b{font-size:14px}
+.switch small{font-size:12.5px;color:var(--ink-2)}
+.meter{display:flex;gap:4px}
+.meter i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--green)}
+.quality{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:11px;background:var(--surface-2)}
+.quality p{font-size:13.5px;font-weight:600}
+.quality small{font-size:12.5px;color:var(--ink-2)}
+
+/* units */
+.country{margin-bottom:26px}
+.country > h2{font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.unit{padding:18px;display:flex;flex-direction:column;gap:10px}
+.unit h3{font-size:17px}
+.unit p{font-size:13.5px;color:var(--ink-2)}
+.unit-stats{display:flex;gap:18px;margin:0}
+.unit-stats dt{font-size:12px;color:var(--ink-3)}
+.unit-stats dd{margin:0;font:600 18px var(--display)}
+
+/* negociometro */
+.neg{background:var(--neg-bg);color:var(--neg-ink);border-radius:20px;padding:24px}
+.neg-head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.neg-title{font:700 22px var(--display);color:var(--neg-amber);letter-spacing:-.01em}
+.neg-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vea{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--neg-line);border-radius:999px;padding:3px;font-size:13px}
+.vea span{padding:4px 11px;border-radius:999px;color:var(--neg-ink-2)}
+.vea span.on{background:var(--neg-amber);color:#231800;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--neg-line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--neg-ink-2);font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--neg-ink);color:var(--neg-bg)}
+.tag-illus{background:var(--neg-sky);color:#0C2436;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.neg-sub{color:var(--neg-ink-2);font-size:14px;margin-top:10px;max-width:84ch}
+.sess{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--neg-ink)}
+.sess b{font:600 15px var(--display);color:var(--neg-amber)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:980px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{border:1px solid transparent;background:var(--neg-tile);color:var(--neg-ink);border-radius:13px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;min-width:0}
+.tile:hover{border-color:var(--neg-line)}
+.tile[aria-pressed="true"]{border-color:var(--neg-amber)}
+.tile:focus-visible{outline-color:var(--neg-amber)}
+.tile h3{font:500 15px/1.3 var(--sans);letter-spacing:0}
+.tile svg{width:100%;height:64px;display:block}
+.tile .fig{font:600 19px var(--display);font-variant-numeric:tabular-nums}
+.tile .fig small{font:400 12.5px var(--sans);color:var(--neg-ink-2);margin-left:6px}
+.nb{fill:var(--neg-blue)} .na{fill:var(--neg-amber)} .ns{fill:var(--neg-sky)} .nd{fill:#3A4552}
+.nl{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.nl.c{stroke:var(--neg-coral)} .nl.b{stroke:var(--neg-blue)} .nl.g{stroke:var(--neg-ink-2);stroke-dasharray:5 4}
+.rk{display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.rk div{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;font-size:12px;color:var(--neg-ink-2)}
+.rk i{display:block;height:7px;border-radius:999px;background:var(--neg-sky)}
+.rk div:first-child i{background:var(--neg-amber)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--neg-ink-2)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--neg-blue)}
+.legend span.a::before{background:var(--neg-amber)}
+.legend span.g::before{background:var(--neg-ink-2)}
+.explain{margin-top:12px;background:var(--neg-tile);border-radius:13px;padding:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border:1px solid var(--neg-amber)}
+.explain h4{margin:0 0 4px;font:600 13px var(--sans);color:var(--neg-amber)}
+.explain p{font-size:14px;color:var(--neg-ink)}
+.btn-neg{background:var(--neg-amber);color:#231800;margin-top:10px}
+.btn-neg:hover{filter:brightness(1.06)}
+@media (max-width:760px){.explain{grid-template-columns:1fr}}
+.strat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;margin-top:16px}
+@media (max-width:900px){.strat{grid-template-columns:minmax(0,1fr)}}
+.sbox{background:var(--neg-tile);border-radius:13px;padding:16px 18px}
+.sbox h3{font:600 15px var(--sans);letter-spacing:0;margin-bottom:10px}
+.gt{width:100%;border-collapse:collapse;font-size:13.5px}
+.gt th{text-align:left;font-weight:500;color:var(--neg-ink-2);font-size:12.5px;padding:0 8px 6px 0}
+.gt td{padding:9px 8px 9px 0;border-top:1px solid var(--neg-line);vertical-align:top}
+.gt .n{font:600 15px var(--display);color:var(--neg-amber)}
+.path{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--neg-sky);color:#0C2436}
+.path.Make{background:var(--neg-amber);color:#231800}
+.path.Buy{background:var(--neg-ink-2);color:var(--neg-bg)}
+.linkneg{white-space:nowrap;border:0;background:none;color:var(--neg-sky);font-weight:600;font-size:12.5px;cursor:pointer;padding:0;text-align:left}
+.slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.slist b{font-weight:600}
+.slist span{color:var(--neg-ink-2)}
+.overflow{overflow-x:auto}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media (max-width:900px){.below{grid-template-columns:minmax(0,1fr)}}
+.alerts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.alerts li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.alerts li:first-child{border-top:0;padding-top:2px}
+.alerts .ic{color:var(--amber)}
+.alerts .ic.out{color:var(--coral)}
+.alerts .ic.ok{color:var(--green)}
+.alerts .ic.n{color:var(--ink-3)}
+.alerts small{display:block;color:var(--ink-2);font-size:13px;margin-top:2px}
+.src{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+
+/* layer */
+#layer{position:fixed;inset:0;z-index:60;display:none}
+#layer.open{display:block}
+.overlay{position:absolute;inset:0;background:var(--overlay)}
+.dialog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;background:var(--surface);border-radius:18px;box-shadow:var(--float);padding:24px 26px;display:flex;flex-direction:column;gap:16px}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(500px,100%);background:var(--surface);box-shadow:var(--float);overflow:auto;padding:calc(22px + env(safe-area-inset-top,0px)) 26px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+.dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.dlg-head h2{font-size:22px}
+.dlg-sub{font-size:14px;color:var(--ink-2);margin-top:4px}
+.dlg-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:4px}
+@media (max-width:640px){
+  .dialog{left:0;right:0;bottom:0;top:auto;transform:none;width:100%;max-height:94%;border-radius:18px 18px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:70;background:var(--ink);color:var(--surface);padding:11px 16px;border-radius:11px;font-size:14px;font-weight:500;max-width:min(560px,calc(100% - 32px));box-shadow:var(--float);transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:880px){#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:640px){.compose{padding:22px}.compose h1{font-size:28px}.ph h1{font-size:26px}.d-head h1{font-size:23px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ch-loop.on.draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Navegação">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l7-7 7 7"/><path d="M5 20h14"/></svg></span>
+      <div><div class="brand-name">ELEVA Hub</div><div class="brand-sub">Grupo Jacto, One Team</div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="persona" id="persona" role="group" aria-label="Ver a plataforma como"></div>
+    <div class="side-foot">
+      <p>Protótipo navegável. Números ilustrativos, exceto o caso real da Jacto Portáteis na Solo USA.</p>
+      <button class="linkbtn" data-act="reset"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></svg>Reiniciar demonstração</button>
+    </div>
+  </aside>
+  <header class="topbar">
+    <div class="brand" style="padding:0">
+      <span class="brand-mark" aria-hidden="true" style="width:30px;height:30px;border-radius:9px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l7-7 7 7"/><path d="M5 20h14"/></svg></span>
+      <div class="brand-name" style="font-size:17px">ELEVA Hub</div>
+    </div>
+    <select class="input" id="persona-sel" aria-label="Ver a plataforma como" style="width:auto;min-height:36px;font-size:13.5px"></select>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <nav class="tabbar" id="tabbar" aria-label="Navegação"></nav>
+</div>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(s, r){ return (r||document).querySelector(s); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var DAY = 864e5, HOUR = 36e5;
+var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+/* ---------- ícones ---------- */
+var IC = {
+  inicio:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  servicos:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.4"/>',
+  capacidades:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  chamados:'<path d="M4 4h16v16H4z"/><path d="M4 14h5l1.5 2.5h3L15 14h5"/>',
+  unidades:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  negociometro:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>',
+  spark:'<path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'
+};
+function icon(n, s){ s = s || 18; return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'; }
+
+/* ---------- dados (ilustrativos, exceto o caso Solo USA) ---------- */
+var PAISES = {BR:'Brasil', US:'Estados Unidos', DE:'Alemanha', CN:'China', TH:'Tailândia'};
+var ORDEM_PAISES = ['BR','US','DE','CN','TH'];
+var UNITS = [
+  {id:'jag', nome:'Jacto Agrícola', tipo:'Unidade de negócio', pais:'BR', resumo:'Máquinas agrícolas. Ferramentaria, Centro de Usinagem e Fundição.'},
+  {id:'jpt', nome:'Jacto Portáteis', tipo:'Unidade de negócio', pais:'BR', resumo:'Pulverizadores portáteis e a marca SOLO. Engenharia e processo de injeção plástica.'},
+  {id:'hub', nome:'Hub de Inovação', tipo:'Unidade de negócio', pais:'BR', resumo:'Agricultura de precisão, telemetria EKOS, visão computacional e autonomia.'},
+  {id:'rdj', nome:'RodoJacto', tipo:'Unidade de negócio', pais:'BR', resumo:'Transporte e logística.'},
+  {id:'sin', nome:'Síntegra', tipo:'Unidade de negócio', pais:'BR', resumo:'Medicina e saúde ocupacional.'},
+  {id:'fac', nome:'Facilities', tipo:'Área de Grupo', pais:'BR', resumo:'Manutenção predial, utilidades e infraestrutura.'},
+  {id:'solo-us', nome:'Solo USA', tipo:'Jacto Portáteis', pais:'US', resumo:'Fábrica e mercado norte-americano da SOLO.'},
+  {id:'solo-de', nome:'Solo Alemanha', tipo:'Jacto Portáteis', pais:'DE', resumo:'Fábrica e engenharia da SOLO na Europa.'},
+  {id:'solo-cn', nome:'Solo China', tipo:'Jacto Portáteis', pais:'CN', resumo:'Operação da SOLO perto da base de fornecedores chinesa.'},
+  {id:'jpt-th', nome:'Portáteis Tailândia', tipo:'Jacto Portáteis', pais:'TH', resumo:'Manufatura da Jacto Portáteis no Sudeste Asiático.'}
+];
+var REP = {
+  jag:{nota:4.3, entregas:26, prazo:78, brief:4.0}, jpt:{nota:4.7, entregas:11, prazo:91, brief:4.2},
+  hub:{nota:4.5, entregas:9, prazo:83, brief:4.4}, rdj:{nota:4.6, entregas:54, prazo:95, brief:3.9},
+  sin:{nota:4.8, entregas:71, prazo:97, brief:4.1}, fac:{nota:4.1, entregas:120, prazo:86, brief:3.7},
+  'solo-us':{entregas:0, brief:4.6}, 'solo-de':{entregas:0}, 'solo-cn':{nota:4.4, entregas:3, prazo:100, brief:4.5}, 'jpt-th':{entregas:0, brief:3.8}
+};
+function P(v, m, por, aPartir){ return {v:v, m:m, por:por, aPartir:!!aPartir}; }
+var SERVICES = [
+  {id:'s1', un:'jpt', nome:'Diagnóstico e estabilização de processo de injeção plástica', desc:'Análise de parâmetros, molde e material para reduzir refugo e estabilizar o ciclo. Remoto e presencial.', preco:P(42000,'BRL','por diagnóstico'), prazo:'15 dias úteis', resp:'2 dias úteis', rep:{entregas:4, nota:4.9, prazo:100}, caso:true,
+   tags:['injeção','injecao','plástico','plastico','refugo','scrap','molde','mold','molding','injection','ciclo','cycle','processo','estabilizar','stabilize','instável','instavel','unstable','defeito','rechupe','empenamento','resina','tanque','tank']},
+  {id:'s2', un:'jag', area:'Ferramentaria', nome:'Projeto e fabricação de moldes e estampos', desc:'Moldes de injeção, estampos e dispositivos, do projeto ao try-out.', preco:P(85000,'BRL','por molde',true), prazo:'10 semanas', resp:'3 dias úteis', rep:{entregas:12, nota:4.2, prazo:74},
+   tags:['molde','moldes','estampo','estampos','ferramenta','ferramentaria','dispositivo','dispositivos','fixação','tooling','mold','die','try-out','tampa']},
+  {id:'s3', un:'jag', area:'Ferramentaria', nome:'Ajuste e manutenção de moldes', desc:'Correção, polimento e recuperação de moldes em uso.', preco:P(280,'BRL','por hora'), prazo:'10 dias úteis', resp:'2 dias úteis', rep:{entregas:21, nota:4.4, prazo:81},
+   tags:['molde','moldes','ajuste','manutenção do molde','polimento','reparo','mold','repair','ferramentaria','troca de molde','mold change']},
+  {id:'s4', un:'jag', area:'Centro de Usinagem', nome:'Usinagem CNC de lotes piloto e peças especiais', desc:'Centros de usinagem e tornos CNC com horas disponíveis para o grupo.', preco:P(310,'BRL','por hora-máquina'), prazo:'3 semanas', resp:'2 dias úteis', rep:{entregas:18, nota:4.5, prazo:89},
+   tags:['usinagem','usinar','usinada','usinadas','usinado','usinados','cnc','torno','fresa','fresamento','peça','peças','pecas','lote piloto','protótipo','prototipo','machining','alumínio','aluminio','aço','suporte','suportes','carcaça']},
+  {id:'s5', un:'jag', area:'Fundição', nome:'Peças em ferro fundido', desc:'Fundição de peças em ferro cinzento e nodular, com modelo.', preco:P(24,'BRL','por kg'), prazo:'6 semanas', resp:'3 dias úteis', rep:{entregas:9, nota:4.1, prazo:77},
+   tags:['fundição','fundicao','fundido','fundida','ferro','casting','nodular','cinzento']},
+  {id:'s6', un:'rdj', nome:'Frete dedicado de máquinas e cargas indivisíveis', desc:'Transporte de máquinas agrícolas e cargas especiais, com escolta quando preciso.', preco:P(9.8,'BRL','por km'), prazo:'agenda em 3 dias úteis', resp:'1 dia útil', rep:{entregas:48, nota:4.6, prazo:95},
+   tags:['frete','fretes','transporte','transportar','caminhão','caminhao','carreta','máquinas','carga','logística','logistica','porto','santos','shipping','truck']},
+  {id:'s7', un:'rdj', nome:'Milk run entre plantas do grupo', desc:'Rota programada de coleta e abastecimento entre unidades.', preco:P(38000,'BRL','por mês'), prazo:'início em 2 semanas', resp:'2 dias úteis', rep:{entregas:6, nota:4.5, prazo:97},
+   tags:['milk run','coleta','abastecimento','rota','plantas','interplantas','logística','logistica']},
+  {id:'s8', un:'sin', nome:'Exames ocupacionais admissionais e periódicos', desc:'Exames, ASO e gestão do PCMSO para contratações e colaboradores ativos.', preco:P(180,'BRL','por colaborador'), prazo:'5 dias úteis', resp:'1 dia útil', rep:{entregas:64, nota:4.8, prazo:97},
+   tags:['exame','exames','admissional','admissionais','periódico','periodico','aso','pcmso','saúde','saude','ocupacional','contratação','contratacao','contratar','operadores','médico','medico']},
+  {id:'s9', un:'sin', nome:'Análise ergonômica do trabalho (AET)', desc:'Avaliação de postos com plano de ação conforme NR-17.', preco:P(6500,'BRL','por posto'), prazo:'20 dias úteis', resp:'2 dias úteis', rep:{entregas:7, nota:4.7, prazo:100},
+   tags:['ergonomia','ergonômica','ergonomica','aet','nr-17','nr17','posto','postos','afastamento','afastamentos','lesão','lesao','postura']},
+  {id:'s10', un:'hub', nome:'Inspeção de qualidade por visão computacional', desc:'Câmeras e modelos de IA para detectar defeitos na linha, do piloto à implantação.', preco:P(120000,'BRL','por piloto'), prazo:'12 semanas', resp:'3 dias úteis', rep:{entregas:2, nota:4.5, prazo:100},
+   tags:['visão','visao','computacional','câmera','camera','câmeras','cameras','inspeção','inspecao','defeito','defeitos','falha','falhas','qualidade','solda','cordão','cordao','cordões','imagem','vision','inspection','detectar']},
+  {id:'s11', un:'hub', nome:'Telemetria de frota e máquinas (base EKOS)', desc:'Monitoramento de localização, uso e alertas de ativos com a plataforma EKOS.', preco:P(45,'BRL','por ativo/mês'), prazo:'4 semanas para implantar', resp:'2 dias úteis', rep:{entregas:3, nota:4.3, prazo:67},
+   tags:['telemetria','iot','sensores','monitorar','monitoramento','frota','rastreamento','rastrear','ekos','conectividade','telemetry']},
+  {id:'s12', un:'hub', nome:'Prototipagem de eletrônica embarcada', desc:'Hardware, firmware e integração de sensores e controladores até o protótipo funcional.', preco:P(60000,'BRL','por protótipo',true), prazo:'10 semanas', resp:'3 dias úteis', rep:{entregas:4, nota:4.6, prazo:75},
+   tags:['eletrônica','eletronica','embarcada','embarcado','placa','pcb','firmware','controlador','controladora','sensor','hardware','autonomia','bancada']},
+  {id:'s13', un:'solo-cn', nome:'Sourcing e qualificação de fornecedores na China', desc:'Busca, auditoria de fábrica e qualificação de fornecedores, com acompanhamento local.', preco:P(6500,'USD','por fornecedor qualificado'), prazo:'6 semanas', resp:'2 dias úteis', rep:{entregas:3, nota:4.4, prazo:100},
+   tags:['china','chinês','chinesa','chineses','fornecedor','fornecedores','sourcing','supplier','suppliers','componente','componentes','motor','motores','auditoria','qualificar','qualificação','carburador','carburadores']},
+  {id:'s14', un:'solo-de', nome:'Homologação e certificação para a União Europeia', desc:'Conformidade CE, documentação técnica e interlocução com certificadoras.', preco:P(9000,'EUR','por produto'), prazo:'10 semanas', resp:'3 dias úteis', rep:{entregas:2, nota:4.6, prazo:100},
+   tags:['europa','europeia','europeu','ue','ce','certificação','certificacao','homologação','homologacao','norma','normas','conformidade','compliance']},
+  {id:'s15', un:'solo-us', nome:'Testes de campo e validação com clientes nos EUA', desc:'Campanhas de teste com usuários e revendas no mercado norte-americano.', preco:P(14000,'USD','por campanha'), prazo:'8 semanas', resp:'3 dias úteis', rep:{entregas:0},
+   tags:['eua','estados unidos','usa','americano','americana','teste de campo','testes de campo','validação','validacao','clientes','revenda','revendas','field test']},
+  {id:'s16', un:'jpt-th', nome:'Montagem contratada para o Sudeste Asiático', desc:'Montagem de produtos e subconjuntos com custo e logística regionais. Lote mínimo de 5.000 unidades.', preco:P(3.2,'USD','por unidade montada'), prazo:'6 semanas', resp:'3 dias úteis', rep:{entregas:0},
+   tags:['montagem','montar','ásia','asia','tailândia','tailandia','sudeste asiático','manufatura','assembly','subconjunto','subconjuntos']},
+  {id:'s17', un:'fac', nome:'Manutenção predial e de utilidades', desc:'Elétrica, hidráulica, climatização e pequenas reformas.', preco:P(165,'BRL','por hora técnica'), prazo:'conforme escopo', resp:'24 horas', rep:{entregas:120, nota:4.1, prazo:86},
+   tags:['manutenção predial','predial','elétrica','eletrica','hidráulica','climatização','ar-condicionado','ar condicionado','reforma','utilidades','prédio','predio']}
+];
+var CAPS = [
+  {id:'c1', un:'jag', nome:'Centro de Usinagem CNC', tipo:'Ativo', ocup:62, ofertas:['s4'], desc:'Centros de usinagem e tornos CNC. Ocupar as horas livres dilui o custo fixo do ativo para todas as unidades.', tags:['usinagem','cnc','torno','fresa']},
+  {id:'c2', un:'jag', nome:'Ferramentaria', tipo:'Competência', ocup:78, ofertas:['s2','s3'], desc:'Projeto, fabricação e manutenção de moldes, estampos e dispositivos.', tags:['molde','estampo','ferramentaria']},
+  {id:'c3', un:'jag', nome:'Fundição', tipo:'Ativo', ocup:70, ofertas:['s5'], desc:'Fundição de ferro cinzento e nodular.', tags:['fundição','ferro']},
+  {id:'c4', un:'jpt', nome:'Engenharia de processo de injeção plástica', tipo:'Competência', ocup:null, ofertas:['s1'], desc:'Engenharia que domina parâmetros, moldes e materiais de injeção.', evid:'Caso real: a Jacto Portáteis usou essa capacidade, instalada no Brasil, para estabilizar um processo de injeção da Solo USA, com redução de custo na casa de centenas de milhares de dólares.', tags:['injeção','processo']},
+  {id:'c5', un:'jpt', nome:'Parque de injetoras', tipo:'Ativo', ocup:58, ofertas:[], desc:'Máquinas injetoras com horas livres. Ainda sem preço, prazo e SLA declarados.', tags:['injetora','injetoras','injetar','injetadas','injetados','peças plásticas','pecas plasticas','peças injetadas','lote','plástico','plastico','injection molding']},
+  {id:'c6', un:'solo-cn', nome:'Rede de fornecedores na China', tipo:'Rede', ocup:null, ofertas:['s13'], desc:'Relação com fornecedores e presença local para auditar e acompanhar.', tags:['china','fornecedores']},
+  {id:'c7', un:'solo-de', nome:'Engenharia de conformidade europeia', tipo:'Competência', ocup:null, ofertas:['s14'], desc:'Normas e certificação para a União Europeia.', tags:['europa','certificação']},
+  {id:'c8', un:'solo-us', nome:'Acesso a clientes e campo nos EUA', tipo:'Rede', ocup:null, ofertas:['s15'], desc:'Revendas, usuários e condições de uso do mercado norte-americano.', tags:['eua','clientes']},
+  {id:'c9', un:'jpt-th', nome:'Linha de montagem na Tailândia', tipo:'Ativo', ocup:55, ofertas:['s16'], desc:'Montagem com custo regional e acesso à logística asiática.', tags:['montagem','ásia']},
+  {id:'c10', un:'rdj', nome:'Frota pesada e roteirização', tipo:'Ativo', ocup:81, ofertas:['s6','s7'], desc:'Carretas, pranchas e planejamento de rotas.', tags:['frota','frete']},
+  {id:'c11', un:'sin', nome:'Medicina do trabalho', tipo:'Competência', ocup:null, ofertas:['s8','s9'], desc:'Equipe médica, exames ocupacionais e ergonomia.', tags:['exames','ergonomia']},
+  {id:'c12', un:'hub', nome:'Visão computacional e IA embarcada', tipo:'Competência', ocup:null, ofertas:['s10'], desc:'Modelos de visão e câmeras aplicadas no campo, que também servem à fábrica.', tags:['visão','câmera']},
+  {id:'c13', un:'hub', nome:'Laboratório de eletrônica e autonomia', tipo:'Ativo', ocup:66, ofertas:['s12'], desc:'Bancadas de eletrônica, testes de controladores e kits de autonomia.', tags:['eletrônica','autonomia']},
+  {id:'c14', un:'hub', nome:'Telemetria EKOS', tipo:'Competência', ocup:null, ofertas:['s11'], desc:'Plataforma de telemetria e gestão da operação.', tags:['telemetria','ekos']},
+  {id:'c15', un:'fac', nome:'Equipe técnica de manutenção', tipo:'Competência', ocup:74, ofertas:['s17'], desc:'Técnicos de elétrica, hidráulica e climatização.', tags:['manutenção']}
+];
+
+var SCENARIOS = [
+  {id:'injecao', chip:'Solo Alemanha: injeção instável (pedido em inglês)', un:'solo-de',
+   texto:'Our injection molding line for sprayer tanks has had rising scrap since the last mold change, and cycle time keeps drifting. We need help to stabilize the process.',
+   brief:{titulo:'Estabilizar injeção da linha de tanques', prazo:'6 semanas', volume:'1 linha, 1 molde novo'},
+   r:{entendimento:'Estabilizar o processo de injeção da linha de tanques: o refugo subiu depois da troca de molde e o tempo de ciclo oscila.',
+      idioma:'Pedido escrito em inglês. A Jacto Portáteis recebe o chamado em português.',
+      requisitos:['Diagnóstico de parâmetros, molde e material','Ajuste no molde, se a causa estiver nele','Apoio remoto com visita, se preciso'],
+      matches:[{ref:'s1', ad:96, porque:'A Jacto Portáteis já estabilizou um processo de injeção na Solo USA. É a mesma competência, aplicada à mesma família de produto.'},
+               {ref:'s3', ad:71, porque:'Se o diagnóstico apontar o molde novo, a Ferramentaria da Jacto Agrícola faz o ajuste.'}],
+      combinacao:{refs:['s1','s3'], texto:'Diagnóstico de processo pela Jacto Portáteis e ajuste de molde pela Ferramentaria da Jacto Agrícola, no mesmo chamado.'},
+      gap:null, perguntas:['Qual resina e qual injetora a linha usa?','Qual é o refugo atual e qual é a meta?','Até quando a linha precisa estar estável?']}},
+  {id:'sourcing', chip:'Qualificar fornecedores de motores na China', un:'jpt',
+   texto:'Precisamos qualificar dois fornecedores de motores elétricos pequenos na China para a nova linha de pulverizadores a bateria, com auditoria de fábrica.',
+   brief:{titulo:'Qualificar 2 fornecedores de motores elétricos', prazo:'10 semanas'},
+   r:{entendimento:'Encontrar e qualificar dois fornecedores chineses de motores elétricos pequenos, com auditoria presencial.', idioma:'',
+      requisitos:['Busca de fornecedores','Auditoria de fábrica','Qualificação técnica do motor'],
+      matches:[{ref:'s13', ad:95, porque:'A Solo China faz sourcing e auditoria local, com fornecedores da região já mapeados.'},
+               {ref:'s14', ad:46, porque:'Se o produto for para a Europa, a Solo Alemanha valida a conformidade CE do motor escolhido.'}],
+      combinacao:null, gap:null, perguntas:['Qual o volume anual previsto?','Já existe especificação técnica do motor?','Quando começa a produção?']}},
+  {id:'usinagem', chip:'Lote piloto usinado para o kit de autonomia', un:'hub',
+   texto:'Precisamos de 120 suportes usinados em alumínio para o lote piloto do kit de autonomia em até 4 semanas.',
+   brief:{titulo:'120 suportes usinados para o lote piloto', prazo:'4 semanas', volume:'120 peças'},
+   r:{entendimento:'Usinar 120 suportes de alumínio para o lote piloto do kit de autonomia, em até quatro semanas.', idioma:'',
+      requisitos:['Usinagem CNC em alumínio','120 peças','Entrega em até 4 semanas'],
+      matches:[{ref:'s4', ad:93, porque:'O Centro de Usinagem da Jacto Agrícola está 62% ocupado e tem horas livres dentro do prazo pedido.'},
+               {ref:'s2', ad:58, porque:'A Ferramentaria pode fazer o dispositivo de fixação, se o lote crescer.'}],
+      combinacao:null, gap:null, perguntas:['Existe desenho 3D com tolerâncias?','Qual liga de alumínio?','Precisa de tratamento superficial?']}},
+  {id:'visao', chip:'Inspeção automática de solda', un:'jag',
+   texto:'Queremos detectar falhas nos cordões de solda dos chassis antes da pintura, sem depender só de inspeção visual.',
+   brief:{titulo:'Inspeção automática de cordões de solda', prazo:'4 meses'},
+   r:{entendimento:'Detectar automaticamente falhas em cordões de solda de chassis, antes da pintura.', idioma:'',
+      requisitos:['Câmeras na linha','Modelo de detecção de defeitos','Integração com a parada da linha'],
+      matches:[{ref:'s10', ad:89, porque:'O Hub de Inovação aplica visão computacional no campo e oferece o mesmo para inspeção na fábrica.'}],
+      combinacao:null, gap:null, perguntas:['Qual a cadência da linha?','Quais defeitos aparecem mais?','O que deve acontecer quando a falha for detectada?']}},
+  {id:'exames', chip:'Exames admissionais para 40 operadores', un:'jpt',
+   texto:'Vamos contratar 40 operadores para o segundo turno e precisamos dos exames admissionais em duas semanas.',
+   brief:{titulo:'Exames admissionais do segundo turno', prazo:'2 semanas', volume:'40 colaboradores'},
+   r:{entendimento:'Exames admissionais de 40 operadores do segundo turno, em até duas semanas.', idioma:'',
+      requisitos:['40 exames admissionais','ASO emitido','Prazo de 2 semanas'],
+      matches:[{ref:'s8', ad:97, porque:'A Síntegra faz exames ocupacionais para o grupo e responde em um dia útil.'}],
+      combinacao:null, gap:null, perguntas:['Quais funções e riscos ocupacionais?','Os exames podem ser feitos na unidade?']}},
+  {id:'gap', chip:'Ensaio de EMC do monitor de 10"', un:'hub',
+   texto:'Precisamos de ensaios de compatibilidade eletromagnética (EMC) do novo monitor de 10 polegadas para certificação.',
+   brief:{titulo:'Ensaios de EMC do monitor de 10"'},
+   r:{entendimento:'Ensaios de compatibilidade eletromagnética do monitor de 10 polegadas, para certificação.', idioma:'',
+      requisitos:['Laboratório de EMC','Relatório aceito pela certificadora'],
+      matches:[{ref:'s14', ad:34, porque:'A Solo Alemanha conhece a certificação europeia, mas não tem laboratório de ensaio.'}],
+      combinacao:null,
+      gap:{descricao:'Ensaios de compatibilidade eletromagnética (EMC)', caminho:'Partner', porque:'Nenhuma unidade declara laboratório de EMC. Pedido recorrente vira pauta do fórum Make/Buy/Partner.'},
+      perguntas:['Para qual mercado é a certificação?','Qual norma de ensaio se aplica?']}}
+];
+
+var PERSONAS = {
+  precisa:{label:'Quem precisa', sub:'Solo Alemanha', un:'solo-de'},
+  entrega:{label:'Quem entrega', sub:'Champion da Jacto Portáteis', un:'jpt'},
+  lidera:{label:'Liderança', sub:'Grupo Jacto', un:'jag'}
+};
+var STATUS = {
+  aguardando_oferta:{label:'Aguardando primeira oferta', cls:'wait'},
+  proposta:{label:'Decisão pendente', cls:'decide'},
+  em_entrega:{label:'Em entrega', cls:'run'},
+  avaliacao:{label:'Avaliação', cls:'decide'},
+  concluido:{label:'Valor retido', cls:'done'},
+  comprou_fora:{label:'Comprou fora', cls:'out'},
+  externo_liberado:{label:'Cotação externa liberada', cls:'out'}
+};
+var MOTIVOS = ['Preço','Prazo','Capacidade técnica','Qualidade ou histórico','Outro'];
+var ACAO_MOTIVO = {'Preço':'revisão do custo por entregável','Prazo':'revisão de capacidade operacional','Capacidade técnica':'plano de desenvolvimento técnico','Qualidade ou histórico':'plano de melhoria com metas de avaliação','Outro':'análise com o Champion'};
+var BASE_RECUSAS = {'jag|Prazo':3};
+var GAPS_BASE = [
+  {desc:'Ensaios de compatibilidade eletromagnética (EMC)', n:4, quem:'Hub de Inovação, Jacto Agrícola', cam:'Partner', key:'emc'},
+  {desc:'Soldagem robotizada de chassis', n:6, quem:'Jacto Agrícola', cam:'Make'},
+  {desc:'Pintura e-coat para lotes pequenos', n:3, quem:'Jacto Agrícola, Jacto Portáteis', cam:'Buy'},
+  {desc:'Sourcing na Índia', n:2, quem:'Jacto Portáteis, Solo USA', cam:'Partner'}
+];
+var TILES = {
+  volume:{t:'Volume entre UNs', o:'Quanto o grupo compra de si mesmo: valor contratado entre unidades pela plataforma.', d:'Decisões de contratação interna registradas nos chamados.', a:'Ver o que já foi entregue e avaliado.', go:'ch-done', btn:'Ver chamados com valor retido'},
+  evitavel:{t:'Gasto externo evitável', o:'Compras no mercado de itens que existiam no catálogo interno.', d:'Decisões de compra externa registradas, cruzadas com a lista de oportunidades do SAP.', a:'Entender por que o interno perdeu, motivo a motivo.', go:'ch-out', btn:'Ver recusas e motivos'},
+  ranking:{t:'Ranking de colaboração', o:'Unidades que mais atendem e que pedem bem: consultas respondidas, prazo cumprido e avaliação nas duas pontas.', d:'Avaliações bilaterais e prazos registrados.', a:'Reconhecer quem puxa o One Team e apoiar quem está atrás.', go:'unidades', btn:'Ver unidades'},
+  gaps:{t:'GAPs: operacional × estratégico', o:'Operacional: a capacidade existe, mas não respondeu a tempo. Estratégico: o grupo não tem a capacidade.', d:'Consultas sem oferta, prazos vencidos e recusas por falta de capacidade.', a:'Levar os GAPs estratégicos recorrentes ao fórum Make/Buy/Partner.', go:'estrategico', btn:'Abrir visão estratégica'},
+  ociosa:{t:'Capacidade ociosa', o:'Horas livres dos ativos declarados. Ativo parado é custo fixo rateado entre todas as unidades.', d:'Ocupação informada pelo Champion de cada unidade.', a:'Transformar folga em oferta com preço e prazo.', go:'cap-folga', btn:'Ver capacidades com folga'},
+  lead:{t:'Lead time interno × externo', o:'Tempo da consulta à entrega, interno contra mercado, pela mediana do mês.', d:'Datas registradas em cada chamado e nas cotações externas anexadas.', a:'Atacar as etapas em que o interno demora mais.', go:'ch-run', btn:'Ver chamados em andamento'}
+};
+
+/* ---------- helpers ---------- */
+function unit(id){ for (var i=0;i<UNITS.length;i++) if (UNITS[i].id===id) return UNITS[i]; return null; }
+function allServices(){ return SERVICES.concat(S.novosServicos || []); }
+function svc(id){ var a = allServices(); for (var i=0;i<a.length;i++) if (a[i].id===id) return a[i]; return null; }
+function cap(id){ for (var i=0;i<CAPS.length;i++) if (CAPS[i].id===id) return CAPS[i]; return null; }
+function capOfertas(c){ var o = (c.ofertas||[]).slice(); if (S.capOfertas && S.capOfertas[c.id]) o.push(S.capOfertas[c.id]); return o; }
+function refItem(ref){ if (!ref) return null; if (ref.charAt(0)==='s'){ var s = svc(ref); return s ? {kind:'s', item:s} : null; } var c = cap(ref); return c ? {kind:'c', item:c} : null; }
+function refName(ref){ var r = refItem(ref); return r ? r.item.nome : ''; }
+function refUn(ref){ var r = refItem(ref); return r ? r.item.un : null; }
+function money(v, m){
+  if (v == null || isNaN(v)) return '—';
+  var frac = Math.round(v) !== v;
+  try { return new Intl.NumberFormat('pt-BR',{style:'currency',currency:m||'BRL',minimumFractionDigits:frac?2:0,maximumFractionDigits:frac?2:0}).format(v); }
+  catch(e){ return (m||'R$')+' '+v; }
+}
+function priceText(p){ return (p.aPartir?'a partir de ':'') + money(p.v,p.m) + ' ' + p.por; }
+function dec1(n){ return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}); }
+function fmtDate(ts){ if (!ts) return 'data não registrada'; var d = new Date(ts); return d.getDate()+' '+MESES[d.getMonth()]; }
+function relTime(t){ var m = Math.round((Date.now()-t)/60000); if (m<1) return 'agora'; if (m<60) return 'há '+m+' min'; var h = Math.round(m/60); if (h<24) return 'há '+h+' h'; var d = Math.round(h/24); return 'há '+d+(d>1?' dias':' dia'); }
+function addBiz(ts, n){ var d = new Date(ts), k = 0; while (k<n){ d.setDate(d.getDate()+1); var w = d.getDay(); if (w!==0 && w!==6) k++; } return d.getTime(); }
+function bizLeft(ts){ var now = new Date(); now.setHours(0,0,0,0); var end = new Date(ts); end.setHours(0,0,0,0); if (end < now) return -1; var n = 0, d = new Date(now); while (d < end){ d.setDate(d.getDate()+1); var w = d.getDay(); if (w!==0 && w!==6) n++; } return n; }
+function prazoTxt(ch){
+  if (ch.urgencia){ var h = Math.ceil((ch.prazoOferta - Date.now())/HOUR); return h<=0 ? 'prazo de urgência vencido' : h+' h para responder'; }
+  var n = bizLeft(ch.prazoOferta); return n<0 ? 'prazo vencido' : n===0 ? 'vence hoje' : n===1 ? '1 dia útil para responder' : n+' dias úteis para responder';
+}
+function cc(code){ return '<span class="cc" title="'+esc(PAISES[code])+'">'+code+'</span>'; }
+function unTag(id){ var u = unit(id); return u ? cc(u.pais)+' '+esc(u.nome) : ''; }
+function unNames(ids){ return ids.map(function(i){ var u = unit(i); return u ? u.nome : i; }).join(' + '); }
+function repTxt(r){ if (!r || !r.entregas) return 'Sem entregas registradas ainda'; return '<span class="star" aria-hidden="true">★</span> '+dec1(r.nota)+' de 5 em '+r.entregas+' entregas, '+r.prazo+'% no prazo'; }
+function normText(s){ return ' '+String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()+' '; }
+function crossBorder(dem, forn){ var a = unit(dem); if (!a) return false; return forn.some(function(f){ var b = unit(f); return b && b.pais !== a.pais; }); }
+function personaUn(){ return PERSONAS[S.persona].un; }
+function da(id){ var u = unit(id); return (id==='hub'?'do ':id==='fac'?'de ':'da ')+(u?u.nome:id); }
+
+/* ---------- estado ---------- */
+var STORE_KEY = 'eleva-hub-demo-v1';
+function mk(o){
+  var b = {refs:[o.ref], proposta:null, externa:null, decisao:null, entrega:null, avaliacao:null, urgencia:false, briefing:{}, eventos:[], descricao:''};
+  for (var k in o) b[k] = o[k];
+  return b;
+}
+function seedChamados(){
+  var n = Date.now();
+  return [
+    mk({id:'CH-0158', titulo:'Injeção de 2.000 peças para lote piloto', descricao:'Peças plásticas do novo reservatório de defensivo, lote piloto antes do molde definitivo.', dem:'jag', forn:['jpt'], ref:'c5', status:'aguardando_oferta', criado:n-DAY-3*HOUR, prazoOferta:addBiz(n-DAY,5), briefing:{prazo:'5 semanas', volume:'2.000 peças', aceite:'Dimensional conforme desenho rev. B', nota:5},
+      eventos:[{t:n-DAY-3*HOUR, quem:'Jacto Agrícola', texto:'Chamado aberto sobre capacidade ainda sem oferta: o parque de injetoras da Jacto Portáteis.'},{t:n-DAY-3*HOUR, quem:'ELEVA Hub', sys:true, texto:'Direito de primeira oferta: 5 dias úteis para a proposta.'}]}),
+    mk({id:'CH-0156', titulo:'Qualificar fornecedor de carburadores', descricao:'O fornecedor atual de carburadores encerrou a linha. Precisamos de alternativa qualificada antes do pico de produção.', dem:'solo-de', forn:['solo-cn'], ref:'s13', status:'aguardando_oferta', urgencia:true, criado:n-17*HOUR, prazoOferta:n+31*HOUR, briefing:{prazo:'8 semanas', volume:'40 mil peças por ano', aceite:'', nota:4},
+      eventos:[{t:n-17*HOUR, quem:'Solo Alemanha', texto:'Chamado aberto em modo urgência. Briefing 4 de 5.'},{t:n-17*HOUR, quem:'ELEVA Hub', sys:true, texto:'Champion da Solo China notificado com prioridade: 48 h para responder.'}]}),
+    mk({id:'CH-0154', titulo:'Controlador para bancada de teste de bombas', descricao:'A bancada de teste de bombas de pulverização precisa de um controlador que registre pressão e vazão.', dem:'jag', forn:['hub'], ref:'s12', status:'aguardando_oferta', criado:n-2*DAY, prazoOferta:addBiz(n-2*DAY,5), briefing:{prazo:'12 semanas', volume:'2 bancadas', aceite:'Registro de pressão e vazão a 10 Hz', nota:5},
+      eventos:[{t:n-2*DAY, quem:'Jacto Agrícola', texto:'Chamado aberto. Briefing 5 de 5.'},{t:n-2*DAY, quem:'ELEVA Hub', sys:true, texto:'Direito de primeira oferta: 5 dias úteis para a proposta.'}]}),
+    mk({id:'CH-0151', titulo:'Usinagem de carcaças do sensor de autonomia', descricao:'Carcaças em alumínio para o sensor do kit de autonomia, lote de 120 peças.', dem:'hub', forn:['jag'], ref:'s4', status:'proposta', criado:n-6*DAY, prazoOferta:addBiz(n-6*DAY,5), briefing:{prazo:'4 semanas', volume:'120 peças', aceite:'Tolerância de ±0,05 mm nas furações', nota:5},
+      proposta:{v:46500, m:'BRL', por:'pelo lote de 120 peças', prazo:'3 semanas', sla:'Inspeção dimensional inclusa', resp:'Champion da Jacto Agrícola'}, externa:{v:41000, prazo:'6 semanas'},
+      eventos:[{t:n-6*DAY, quem:'Hub de Inovação', texto:'Chamado aberto. Briefing 5 de 5.'},{t:n-3*DAY, quem:'Jacto Agrícola', texto:'Proposta enviada: R$ 46.500 pelo lote, em 3 semanas.'},{t:n-2*DAY, quem:'Hub de Inovação', texto:'Cotação externa anexada para comparação: R$ 41.000, em 6 semanas.'}]}),
+    mk({id:'CH-0149', titulo:'Telemetria da frota de carretas', descricao:'Localização e alertas de uso das carretas da RodoJacto.', dem:'rdj', forn:['hub'], ref:'s11', status:'em_entrega', criado:n-12*DAY, briefing:{prazo:'1 mês', volume:'36 carretas', aceite:'Posição a cada 5 minutos', nota:5},
+      proposta:{v:45, m:'BRL', por:'por ativo/mês', prazo:'4 semanas', sla:'Disponibilidade de 99%', resp:'Champion do Hub de Inovação'}, decisao:{tipo:'interno', t:n-9*DAY},
+      eventos:[{t:n-12*DAY, quem:'RodoJacto', texto:'Chamado aberto. Briefing 5 de 5.'},{t:n-10*DAY, quem:'Hub de Inovação', texto:'Proposta enviada: R$ 45 por ativo/mês, implantação em 4 semanas.'},{t:n-9*DAY, quem:'RodoJacto', texto:'Decisão registrada: contratou interno.'}]}),
+    mk({id:'CH-0147', titulo:'Molde para tampa de reservatório', descricao:'Molde de injeção para a tampa do reservatório do pulverizador vendido na Ásia.', dem:'jpt-th', forn:['jag'], ref:'s2', status:'comprou_fora', criado:n-19*DAY, briefing:{prazo:'6 semanas', volume:'1 molde', aceite:'', nota:3},
+      proposta:{v:92000, m:'BRL', por:'por molde', prazo:'10 semanas', sla:'Try-out incluso', resp:'Champion da Jacto Agrícola'}, externa:{v:88000, prazo:'6 semanas'},
+      decisao:{tipo:'externo', motivo:'Prazo', just:'O lançamento na Tailândia não comporta 10 semanas. O ferramenteiro local entrega em 6.', t:n-14*DAY},
+      eventos:[{t:n-19*DAY, quem:'Portáteis Tailândia', texto:'Chamado aberto. Briefing 3 de 5.'},{t:n-16*DAY, quem:'Jacto Agrícola', texto:'Proposta enviada: R$ 92.000 por molde, em 10 semanas.'},{t:n-14*DAY, quem:'Portáteis Tailândia', texto:'Decisão registrada: comprou fora. Motivo: prazo.'},{t:n-14*DAY, quem:'ELEVA Hub', sys:true, texto:'Justificativa enviada ao plano de desenvolvimento da Ferramentaria.'}]}),
+    mk({id:'CH-0144', titulo:'Climatização da sala de exames', descricao:'Troca do sistema de ar da sala de exames.', dem:'sin', forn:['fac'], ref:'s17', status:'concluido', criado:n-27*DAY, briefing:{prazo:'1 semana', volume:'1 sala', aceite:'Temperatura estável entre 21 e 23 °C', nota:5},
+      proposta:{v:8600, m:'BRL', por:'escopo fechado', prazo:'5 dias úteis', sla:'Garantia de 90 dias', resp:'Champion de Facilities'}, decisao:{tipo:'interno', t:n-25*DAY}, entrega:{noPrazo:true, t:n-19*DAY}, avaliacao:{entrega:4, briefing:5, comentario:'Entregue no prazo. Faltou avisar antes a parada do ar.'},
+      eventos:[{t:n-27*DAY, quem:'Síntegra', texto:'Chamado aberto. Briefing 5 de 5.'},{t:n-26*DAY, quem:'Facilities', texto:'Proposta enviada: R$ 8.600, escopo fechado.'},{t:n-25*DAY, quem:'Síntegra', texto:'Decisão registrada: contratou interno.'},{t:n-19*DAY, quem:'Facilities', texto:'Entrega registrada, no prazo.'},{t:n-18*DAY, quem:'ELEVA Hub', sys:true, texto:'Avaliações registradas: entrega 4 de 5, briefing 5 de 5.'}]}),
+    mk({id:'CH-0138', titulo:'Estabilização do processo de injeção', descricao:'Processo de injeção instável na fábrica da Solo USA.', dem:'solo-us', forn:['jpt'], ref:'s1', status:'concluido', casoReal:true, criado:null, decisao:{tipo:'interno'}, entrega:{noPrazo:null},
+      eventos:[{t:null, quem:'ELEVA Hub', sys:true, texto:'Caso real registrado de forma retroativa para formar a reputação da Jacto Portáteis.'},{t:null, quem:'Jacto Portáteis', texto:'Usou capacidade instalada no Brasil para estabilizar o processo de injeção da Solo USA.'},{t:null, quem:'Solo USA', texto:'Resultado relatado: redução de custo na casa de centenas de milhares de dólares.'}]}),
+    mk({id:'CH-0133', titulo:'Injeção de 3.000 tampas de reservatório', descricao:'Lote de tampas injetadas para reposição.', dem:'jag', forn:['jpt'], ref:'c5', status:'comprou_fora', criado:n-41*DAY, briefing:{prazo:'4 semanas', volume:'3.000 peças', aceite:'', nota:4},
+      proposta:{v:22200, m:'BRL', por:'pelo lote', prazo:'3 semanas', sla:'', resp:'Champion da Jacto Portáteis'}, externa:{v:18800, prazo:'4 semanas'},
+      decisao:{tipo:'externo', motivo:'Preço', just:'Interno 18% acima do mercado, sem ganho técnico que justifique a diferença.', t:n-36*DAY},
+      eventos:[{t:n-41*DAY, quem:'Jacto Agrícola', texto:'Chamado aberto. Briefing 4 de 5.'},{t:n-39*DAY, quem:'Jacto Portáteis', texto:'Proposta enviada: R$ 22.200 pelo lote, em 3 semanas.'},{t:n-36*DAY, quem:'Jacto Agrícola', texto:'Decisão registrada: comprou fora. Motivo: preço.'}]})
+  ];
+}
+function seedState(){ return {persona:'precisa', chamados:seedChamados(), registro:[], gaps:[], novosServicos:[], capOfertas:{}, alertasSessao:[], forum:[], seq:159}; }
+var S = (function(){ try { var raw = localStorage.getItem(STORE_KEY); if (raw){ var s = JSON.parse(raw); if (s && s.chamados && s.persona) return s; } } catch(e){} return seedState(); })();
+function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch(e){} }
+function chById(id){ for (var i=0;i<S.chamados.length;i++) if (S.chamados[i].id===id) return S.chamados[i]; return null; }
+function log(tipo, texto, extra){ var e = {t:Date.now(), tipo:tipo, texto:texto}; if (extra) for (var k in extra) e[k]=extra[k]; S.registro.unshift(e); }
+
+var UI = {view:'inicio', chamadoId:null, match:null, servF:{q:'',un:'',pais:''}, capF:{tipo:'',folga:false}, chF:'todos', negMode:'op', negTile:null, composeText:'', composeUn:null, scenario:null, lastAdvance:null, brief:null};
+var AI = {state:'checking', fn:null, blocked:false, note:''};
+
+/* ---------- IA (Claude ao vivo quando a página está publicada) ---------- */
+function initAI(){
+  if (!window.claude || typeof window.claude.use !== 'function'){ AI.state='off'; return; }
+  window.claude.use('sample').then(function(fn){ AI.fn = fn; AI.state = fn ? 'ready' : 'off'; updateAiStatus(); }).catch(function(){ AI.state='off'; updateAiStatus(); });
+}
+function aiStatusHTML(){
+  if (AI.blocked) return '<span class="ai-dot"></span>IA não autorizada nesta visualização. Pedidos digitados usam a busca por palavras-chave.';
+  if (AI.state==='ready') return '<span class="ai-dot on"></span>IA ao vivo ativa para pedidos digitados. Os cenários usam respostas roteirizadas.';
+  if (AI.state==='checking') return '<span class="ai-dot wait"></span>Verificando a IA ao vivo…';
+  return '<span class="ai-dot"></span>IA ao vivo só funciona no link publicado. Aqui, pedidos digitados usam palavras-chave; os cenários ficam completos.';
+}
+function updateAiStatus(){ var el = $('#ai-status'); if (el) el.innerHTML = aiStatusHTML(); }
+function catalogText(){
+  var L = [];
+  allServices().forEach(function(s){ var u = unit(s.un); L.push(s.id+' | serviço | '+u.nome+' ('+PAISES[u.pais]+')'+(s.area?' / '+s.area:'')+' | '+s.nome+' | '+priceText(s.preco)+'; prazo '+s.prazo+' | '+s.desc); });
+  CAPS.forEach(function(c){ var u = unit(c.un), of = capOfertas(c); L.push(c.id+' | capacidade '+(of.length?'(ofertada como '+of.join(', ')+')':'(sem oferta formal)')+' | '+u.nome+' ('+PAISES[u.pais]+') | '+c.nome+' | '+c.desc+(c.evid?' '+c.evid:'')); });
+  return L.join('\n');
+}
+function aiPrompt(text, un){
+  var u = unit(un);
+  return 'Você é o motor de match do ELEVA Hub, a plataforma interna do Grupo Jacto em que uma unidade de negócio encontra serviços e capacidades de outras unidades antes de contratar no mercado.\n\n'
+    + 'Pedido da unidade '+u.nome+' ('+PAISES[u.pais]+'):\n"""'+text.slice(0,2000)+'"""\n\n'
+    + 'Catálogo do grupo. Só estes itens existem. Ids que começam com s são serviços ofertados com preço, prazo e SLA. Ids que começam com c são capacidades instaladas.\n'+catalogText()+'\n\n'
+    + 'Responda só com um objeto JSON neste formato:\n'
+    + '{"entendimento":"uma frase","idioma":"código ISO do idioma do pedido, ex. pt, en, de","requisitos":["até 4 itens curtos"],"matches":[{"ref":"s1","aderencia":90,"porque":"uma frase"}],"combinacao":null,"gap":null,"perguntas":["até 3"]}\n'
+    + 'combinacao, quando houver: {"refs":["s1","s3"],"texto":"uma frase"}. gap, quando houver: {"descricao":"o que falta","caminho":"Make|Buy|Partner","porque":"uma frase"}.\n'
+    + 'Regras: escreva em português do Brasil, mesmo se o pedido vier em outro idioma. Use só refs do catálogo. No máximo 3 matches, ordenados por aderência de 0 a 100. Seja rigoroso: acima de 80 só se o item resolve o núcleo do pedido. Se uma capacidade já é ofertada como serviço, cite o serviço. Se nada resolve o núcleo do pedido, deixe os matches abaixo de 50 ou vazios e preencha gap. Use combinacao só quando duas unidades juntas resolvem melhor que uma sozinha. Em "porque", cite a unidade e o motivo concreto. Em "perguntas", o que deixaria o briefing completo. Não invente preços, prazos nem casos.';
+}
+var LANG = {en:'inglês', de:'alemão', zh:'chinês', th:'tailandês', es:'espanhol', fr:'francês', it:'italiano'};
+function normAI(d){
+  if (!d || typeof d !== 'object') throw {code:'invalid_json'};
+  var known = function(r){ return !!refItem(r); };
+  var seen = {}, matches = (Array.isArray(d.matches)?d.matches:[]).filter(function(x){ return x && known(String(x.ref)); }).map(function(x){ return {ref:String(x.ref), ad:Math.max(0,Math.min(100,Math.round(Number(x.aderencia)||0))), porque:String(x.porque||'')}; }).filter(function(x){ if (seen[x.ref]) return false; seen[x.ref]=1; return true; }).sort(function(a,b){ return b.ad-a.ad; }).slice(0,3);
+  var comb = null;
+  if (d.combinacao && Array.isArray(d.combinacao.refs)){ var refs = d.combinacao.refs.map(String).filter(known); var uns = {}; refs.forEach(function(r){ uns[refUn(r)]=1; }); if (refs.length>=2 && Object.keys(uns).length>=2) comb = {refs:refs.slice(0,3), texto:String(d.combinacao.texto||'')}; }
+  var gap = null;
+  if (d.gap && d.gap.descricao) gap = {descricao:String(d.gap.descricao), caminho:['Make','Buy','Partner'].indexOf(d.gap.caminho)>=0?d.gap.caminho:'', porque:String(d.gap.porque||'')};
+  if (!matches.length && !gap) gap = {descricao:'Nenhuma capacidade interna atende o núcleo do pedido', caminho:'', porque:''};
+  var lang = String(d.idioma||'pt').toLowerCase().slice(0,2);
+  return {entendimento:String(d.entendimento||''), idioma: lang!=='pt' ? 'Pedido escrito em '+(LANG[lang]||lang)+'. O fornecedor recebe o chamado em português.' : '',
+    requisitos:(Array.isArray(d.requisitos)?d.requisitos:[]).map(String).slice(0,4), matches:matches, combinacao:comb, gap:gap,
+    perguntas:(Array.isArray(d.perguntas)?d.perguntas:[]).map(String).slice(0,3)};
+}
+function localMatch(text){
+  var t = normText(text);
+  var cands = allServices().map(function(s){ return {ref:s.id, tags:s.tags||[]}; }).concat(CAPS.filter(function(c){ return !capOfertas(c).length; }).map(function(c){ return {ref:c.id, tags:c.tags}; }));
+  var scored = cands.map(function(c){ var sc = 0, hits = []; c.tags.forEach(function(tag){ var nt = normText(tag).trim(); if (!nt) return; var hit = nt.length<=4 ? t.indexOf(' '+nt+' ')>=0 : t.indexOf(nt)>=0; if (hit && hits.indexOf(tag)<0){ sc += nt.length>=6?2:1; hits.push(tag); } }); return {ref:c.ref, sc:sc, hits:hits}; })
+    .filter(function(c){ return c.sc>0; }).sort(function(a,b){ return b.sc-a.sc; }).slice(0,3);
+  var matches = scored.map(function(c){ return {ref:c.ref, ad:Math.min(88, 34+c.sc*10), porque:'Termos em comum com o pedido: '+c.hits.slice(0,4).join(', ')+'.'}; });
+  var gap = (!matches.length || matches[0].ad<50) ? {descricao:'Nenhuma capacidade interna atende com clareza este pedido', caminho:'', porque:'A busca local não achou correspondência forte. Registre o GAP ou reformule o pedido.'} : null;
+  return {entendimento:'', idioma:'', requisitos:[], matches:matches, combinacao:null, gap:gap, perguntas:['Qual o prazo desejado?','Qual o volume ou escopo?','Como você vai saber que ficou bom?']};
+}
+function doSearch(){
+  var ta = $('#ask'), sel = $('#ask-un');
+  var text = (ta ? ta.value : UI.composeText).trim();
+  var un = sel ? sel.value : (UI.composeUn || personaUn());
+  UI.composeText = text; UI.composeUn = un;
+  if (text.length < 8){ toast('Descreva o que a sua unidade precisa em uma ou duas frases.'); if (ta) ta.focus(); return; }
+  var sc = null; SCENARIOS.forEach(function(x){ if (x.id===UI.scenario && x.texto===text) sc = x; });
+  if (sc){ UI.match = {text:text, un:un, source:'roteiro', r:JSON.parse(JSON.stringify(sc.r)), brief:sc.brief}; go('match'); return; }
+  if (AI.state==='ready' && AI.fn && !AI.blocked){
+    var ctl = new AbortController();
+    UI.match = {text:text, un:un, loading:true, ctl:ctl}; go('match');
+    AI.fn.json(aiPrompt(text, un), {modelTier:'quick', signal:ctl.signal}).then(function(d){
+      if (UI.match && UI.match.ctl===ctl){ UI.match = {text:text, un:un, source:'ia', r:normAI(d), brief:null}; render(); }
+    }).catch(function(e){
+      if (!UI.match || UI.match.ctl!==ctl) return;
+      var code = e && e.code;
+      if (code==='cancelled'){ UI.match = null; go('inicio'); return; }
+      if (['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].indexOf(code)>=0) AI.blocked = true;
+      var why = code==='rate_limited' ? 'Limite de uso da IA atingido por agora.' : code==='not_granted' ? 'A IA não foi autorizada.' : 'A IA não respondeu.';
+      UI.match = {text:text, un:un, source:'local', note:why+' Mostrando a busca por palavras-chave.', r:localMatch(text), brief:null}; render();
+    });
+    return;
+  }
+  UI.match = {text:text, un:un, source:'local', note:'', r:localMatch(text), brief:null}; go('match');
+}
+
+/* ---------- cadeia ---------- */
+var ELOS = ['Capacidade','Oferta','Decisão','Entrega','Valor'];
+function chainModel(ch){
+  var st = ch.status, e = ['todo','todo','todo','todo','todo'], brk = -1, loop = false;
+  if (st==='aguardando_oferta') e = ['done','cur','todo','todo','todo'];
+  else if (st==='proposta') e = ['done','done','cur','todo','todo'];
+  else if (st==='em_entrega' || st==='avaliacao') e = ['done','done','done','cur','todo'];
+  else if (st==='concluido'){ e = ['done','done','done','done','done']; loop = true; }
+  else if (st==='comprou_fora'){ e = ['done','done','done','off','off']; brk = 2; }
+  else if (st==='externo_liberado'){ e = ['done','off','off','off','off']; brk = 0; }
+  return {e:e, brk:brk, loop:loop};
+}
+function chainSubs(ch){
+  var u = unit(ch.forn[0]), p = ch.proposta, d = ch.decisao, s = [];
+  s[0] = ch.forn.length>1 ? ch.forn.length+' unidades' : (u ? u.nome : '');
+  if (ch.casoReal) return [s[0],'caso real','contratou interno','entregue','economia relatada'];
+  s[1] = p ? money(p.v,p.m) : ch.status==='externo_liberado' ? 'sem oferta' : 'aguardando';
+  s[2] = d ? (d.tipo==='interno' ? 'contratou interno' : 'comprou fora') : ch.status==='proposta' ? 'pendente' : '';
+  s[3] = ch.avaliacao ? 'entrega '+ch.avaliacao.entrega+' de 5' : ch.entrega ? (ch.entrega.noPrazo===false ? 'com atraso' : 'entregue') : ch.status==='em_entrega' ? 'em andamento' : '';
+  s[4] = ch.status==='concluido' ? 'retido no grupo' : ch.status==='comprou_fora' ? 'saiu do grupo' : '';
+  return s;
+}
+function chainBig(ch, anim){
+  var m = chainModel(ch), subs = chainSubs(ch);
+  var X = function(i){ return 64+i*128; }, Y = 86, R = 27, top = Y-R-3;
+  var s = '<svg viewBox="0 0 640 172" role="img" aria-label="Cadeia do chamado: '+esc(m.e.map(function(x,i){ return ELOS[i]+' '+({done:'concluído',cur:'em curso',todo:'a fazer',off:'interrompido'})[x]; }).join(', '))+'">';
+  var drawCls = (m.loop && anim && anim.loop) ? ' draw' : '';
+  s += '<path class="ch-loop'+(m.loop?' on':'')+drawCls+'" d="M '+X(4)+' '+top+' C '+X(4)+' '+(top-62)+', '+X(0)+' '+(top-62)+', '+X(0)+' '+top+'"/>';
+  s += '<path class="ch-loop-head'+(m.loop?' on':'')+'" d="M '+(X(0)-6)+' '+(top-10)+' L '+(X(0)+6)+' '+(top-10)+' L '+X(0)+' '+(top+1)+' Z"/>';
+  s += '<text class="ch-loop-lab'+(m.loop?' on':'')+'" x="320" y="'+(top-22)+'">'+(m.loop?'volta como inteligência':'loop de inteligência')+'</text>';
+  for (var i=0;i<4;i++){
+    var x1 = X(i)+R+5, x2 = X(i+1)-R-5;
+    if (i===m.brk){ var mx = (x1+x2)/2; s += '<line class="ch-link brk" x1="'+x1+'" y1="'+Y+'" x2="'+x2+'" y2="'+Y+'"/><path class="ch-x" d="M '+(mx-9)+' '+(Y-9)+' L '+(mx+9)+' '+(Y+9)+' M '+(mx+9)+' '+(Y-9)+' L '+(mx-9)+' '+(Y+9)+'"/>'; }
+    else { var on = m.e[i+1]==='done' || m.e[i+1]==='cur'; s += '<line class="ch-link'+(on?' on':'')+'" x1="'+x1+'" y1="'+Y+'" x2="'+x2+'" y2="'+Y+'"/>'; }
+  }
+  for (var j=0;j<5;j++){
+    var st = m.e[j], pop = anim && anim.elo===j ? ' class="pop"' : '';
+    s += '<g'+pop+'><circle class="ch-ring '+st+'" cx="'+X(j)+'" cy="'+Y+'" r="'+R+'"/>';
+    if (st==='done') s += '<path class="ch-check" d="M '+(X(j)-10)+' '+(Y+1)+' l 7 7 l 13 -15"/>';
+    else s += '<text class="ch-num '+st+'" x="'+X(j)+'" y="'+Y+'">'+(j+1)+'</text>';
+    s += '</g><text class="ch-lab'+(st==='off'?' off':'')+'" x="'+X(j)+'" y="'+(Y+R+24)+'">'+ELOS[j]+'</text>';
+    if (subs[j]) s += '<text class="ch-sub" x="'+X(j)+'" y="'+(Y+R+42)+'">'+esc(subs[j])+'</text>';
+  }
+  return s+'</svg>';
+}
+function chainCompact(ch){
+  var m = chainModel(ch), subs = chainSubs(ch);
+  return '<div class="chain-c" role="img" aria-label="Cadeia do chamado">'+ELOS.map(function(l,i){ var st = m.e[i], lk = i===m.brk ? ' lnk-brk' : (i<4 && (m.e[i+1]==='done'||m.e[i+1]==='cur')) ? ' lnk-on' : ''; return '<div class="cc-col '+st+lk+'"><span class="cc-ring">'+(st==='done'?icon('check',15):(i+1))+'</span><b>'+l+'</b><small>'+esc(subs[i]||'')+'</small></div>'; }).join('')+'</div><p class="cc-loop'+(m.loop?' on':'')+'">'+(m.loop?'Volta como inteligência: reputação, preço de referência e lead time.':'O loop de inteligência fecha quando o valor é retido.')+'</p>';
+}
+function chainMini(ch){
+  var m = chainModel(ch), X = function(i){ return 7+i*21; }, Y = 7, R = 5;
+  var s = '<svg class="mini" viewBox="0 0 98 14" width="98" height="14" aria-hidden="true">';
+  for (var i=0;i<4;i++){ var cls = i===m.brk ? ' brk' : (m.e[i+1]==='done'||m.e[i+1]==='cur') ? ' on' : ''; s += '<line class="ch-link'+cls+'" x1="'+(X(i)+R+2)+'" y1="'+Y+'" x2="'+(X(i+1)-R-2)+'" y2="'+Y+'"/>'; }
+  for (var j=0;j<5;j++) s += '<circle class="ch-ring '+m.e[j]+'" cx="'+X(j)+'" cy="'+Y+'" r="'+R+'"/>';
+  return s+'</svg>';
+}
+
+/* ---------- navegação ---------- */
+var VIEWS = ['inicio','servicos','capacidades','chamados','unidades','negociometro'];
+var NAV_LABEL = {inicio:'Início', servicos:'Serviços', capacidades:'Capacidades', chamados:'Chamados', unidades:'Unidades', negociometro:'Negociômetro'};
+function pendentes(){ return S.chamados.filter(function(c){ return ['aguardando_oferta','proposta','em_entrega','avaliacao'].indexOf(c.status)>=0; }).length; }
+function renderNav(){
+  var cur = UI.view==='match' ? 'inicio' : UI.view==='chamado' ? 'chamados' : UI.view;
+  var n = pendentes();
+  $('#nav').innerHTML = VIEWS.map(function(v){ return '<a href="#'+v+'" data-act="nav" data-view="'+v+'"'+(cur===v?' aria-current="page"':'')+'>'+icon(v)+'<span>'+NAV_LABEL[v]+'</span>'+(v==='chamados'&&n?'<span class="count" aria-label="'+n+' em andamento">'+n+'</span>':'')+'</a>'; }).join('');
+  $('#tabbar').innerHTML = VIEWS.filter(function(v){ return v!=='unidades'; }).map(function(v){ return '<a href="#'+v+'" data-act="nav" data-view="'+v+'"'+(cur===v?' aria-current="page"':'')+'>'+icon(v,20)+'<span>'+NAV_LABEL[v]+'</span>'+(v==='chamados'&&n?'<span class="count">'+n+'</span>':'')+'</a>'; }).join('');
+  $('#persona').innerHTML = '<div class="persona-h">Ver como</div>'+Object.keys(PERSONAS).map(function(k){ var p = PERSONAS[k]; return '<button data-act="persona" data-p="'+k+'" aria-pressed="'+(S.persona===k)+'"><b>'+p.label+'</b><span>'+p.sub+'</span></button>'; }).join('');
+  $('#persona-sel').innerHTML = Object.keys(PERSONAS).map(function(k){ var p = PERSONAS[k]; return '<option value="'+k+'"'+(S.persona===k?' selected':'')+'>'+p.label+': '+p.sub+'</option>'; }).join('');
+}
+function go(view, opts){
+  UI.view = view; if (opts && opts.ch) UI.chamadoId = opts.ch;
+  closeLayer(true); render();
+  window.scrollTo(0,0);
+  var m = $('#main'); if (m) try { m.focus({preventScroll:true}); } catch(e){}
+}
+function render(){
+  renderNav();
+  var v = UI.view, html = '';
+  if (v==='inicio') html = viewInicio();
+  else if (v==='match') html = viewMatch();
+  else if (v==='servicos') html = viewServicos();
+  else if (v==='capacidades') html = viewCapacidades();
+  else if (v==='chamados') html = viewChamados();
+  else if (v==='chamado') html = viewChamado();
+  else if (v==='unidades') html = viewUnidades();
+  else if (v==='negociometro') html = viewNeg();
+  $('#main').innerHTML = '<div class="wrap">'+html+'</div>';
+  if (v==='servicos') renderServGrid();
+  if (v==='capacidades') renderCapGrid();
+}
+function setPersona(p){ if (!PERSONAS[p]) return; S.persona = p; UI.composeUn = null; save(); if (UI.view==='inicio') render(); else renderNav(); toast('Vendo como '+PERSONAS[p].label.toLowerCase()+': '+PERSONAS[p].sub+'.'); }
+
+/* ---------- Início ---------- */
+function viewInicio(){
+  if (S.persona==='entrega') return homeEntrega();
+  if (S.persona==='lidera') return '<div class="ph"><div><h1>Grupo Jacto</h1><p>Visão da liderança: quanto o grupo compra de si mesmo, quanto vaza e onde faltam capacidades.</p></div></div>'+negBlock();
+  return homePrecisa();
+}
+function unitOptions(sel){ return ORDEM_PAISES.map(function(pc){ return UNITS.filter(function(u){ return u.pais===pc; }).map(function(u){ return '<option value="'+u.id+'"'+(u.id===sel?' selected':'')+'>'+esc(u.nome)+' ('+pc+')</option>'; }).join(''); }).join(''); }
+function homePrecisa(){
+  var un = UI.composeUn || personaUn();
+  var mine = S.chamados.filter(function(c){ return c.dem===un; });
+  var steps = [['Capacidade','O que existe instalado no grupo.'],['Oferta','Preço, prazo e SLA declarados.'],['Decisão','Comparada com o mercado e registrada.'],['Entrega','Com compromisso e avaliação nas duas pontas.'],['Valor','Retido no grupo e devolvido como inteligência.']];
+  return '<div class="home-grid">'
+   + '<section class="panel compose" aria-labelledby="h-ask">'
+   +   '<h1 id="h-ask">Do que a sua unidade precisa?</h1>'
+   +   '<p class="lede">Descreva o problema, não a solução. A busca percorre os serviços e as capacidades das dez unidades do grupo, no Brasil e fora dele.</p>'
+   +   '<textarea id="ask" class="ask" aria-labelledby="h-ask" placeholder="Ex.: o refugo da nossa linha de injeção subiu depois da troca de molde e precisamos estabilizar o processo.">'+esc(UI.composeText)+'</textarea>'
+   +   '<div class="compose-row"><label class="inline-f" for="ask-un">Pedido de <select id="ask-un">'+unitOptions(un)+'</select></label><button class="btn btn-primary" data-act="search">'+icon('spark',17)+'Buscar no grupo</button></div>'
+   +   '<div class="ai-status" id="ai-status">'+aiStatusHTML()+'</div>'
+   +   '<p class="chips-h">Cenários de demonstração</p>'
+   +   '<div class="chips">'+SCENARIOS.map(function(s){ return '<button class="chip" data-act="scenario" data-id="'+s.id+'" aria-pressed="'+(UI.scenario===s.id)+'">'+esc(s.chip)+'</button>'; }).join('')+'</div>'
+   +   '<p class="rule">Consultar dentro é regra. Comprar dentro é mérito. Quem tem a capacidade recebe o direito de primeira oferta; se o interno perder, a decisão fica registrada com o motivo.</p>'
+   + '</section>'
+   + '<section class="panel pad" aria-labelledby="h-mine"><div class="sec-h"><h2 id="h-mine">Chamados '+esc(da(un))+'</h2><button class="linkbtn" data-act="nav" data-view="chamados">Ver todos</button></div>'
+   +   (mine.length ? '<div class="rows">'+mine.map(function(c){ return chRow(c,false); }).join('')+'</div>' : '<p class="empty">Nenhum chamado desta unidade ainda. O primeiro sai da busca ao lado.</p>')
+   + '</section></div>'
+   + '<section class="panel pad" style="margin-top:20px" aria-labelledby="h-steps"><div class="sec-h"><h2 id="h-steps">Cada pedido percorre a cadeia inteira</h2><span class="muted small">Os elos 2 e 3 são os que hoje estão rompidos</span></div>'
+   +   '<div class="steps">'+steps.map(function(s,i){ return '<div class="step"><div class="step-n">'+(i+1)+'</div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div>'; }).join('')+'</div></section>'
+   + '<section class="presence"><div class="sec-h"><h2>Dez unidades, cinco países</h2><button class="linkbtn" data-act="nav" data-view="unidades">Ver unidades</button></div>'
+   +   '<div class="pres-grid">'+ORDEM_PAISES.map(function(pc){ return '<div><h3>'+cc(pc)+' '+PAISES[pc]+'</h3><ul>'+UNITS.filter(function(u){ return u.pais===pc; }).map(function(u){ return '<li>'+esc(u.nome)+'</li>'; }).join('')+'</ul></div>'; }).join('')+'</div></section>';
+}
+function homeEntrega(){
+  var un = personaUn(), u = unit(un), r = REP[un];
+  var waiting = S.chamados.filter(function(c){ return c.forn.indexOf(un)>=0 && c.status==='aguardando_oferta'; });
+  var lost = S.chamados.filter(function(c){ return c.forn.indexOf(un)>=0 && c.status==='comprou_fora'; });
+  var idle = CAPS.filter(function(c){ return c.un===un && !capOfertas(c).length; });
+  return '<div class="ph"><div><h1>'+esc(u.nome)+'</h1><p>Visão do Champion: o que chegou para a unidade, como ela está sendo avaliada e o que ainda não virou oferta.</p></div></div>'
+   + '<div class="home-grid"><div class="stack">'
+   +   '<section class="panel pad"><div class="sec-h"><h2>Aguardando sua primeira oferta</h2></div>'+(waiting.length ? '<div class="rows">'+waiting.map(function(c){ return chRow(c,false); }).join('')+'</div>' : '<p class="empty">Nenhum pedido esperando proposta agora.</p>')+'</section>'
+   +   '<section class="panel pad"><div class="sec-h"><h2>O que as recusas dizem</h2></div>'
+   +     (lost.length ? '<div class="stack">'+lost.map(function(c){ return '<div class="note out">'+icon('alert',16)+'<div><b>'+esc(c.titulo)+'</b>, de '+esc(unit(c.dem).nome)+'. Motivo: '+esc(c.decisao.motivo)+'. “'+esc(c.decisao.just)+'”<br><span class="small">Diagnóstico sugerido: '+esc(ACAO_MOTIVO[c.decisao.motivo]||'análise com o Champion')+'.</span></div></div>'; }).join('')+'</div>' : '<p class="empty">Nenhuma recusa registrada.</p>')
+   +     '<p class="small muted" style="margin-top:12px">Recusa não é punição. A justificativa escrita vira insumo do plano de desenvolvimento da unidade.</p></section>'
+   + '</div><div class="stack">'
+   +   '<section class="panel pad"><div class="sec-h"><h2>Reputação</h2><span class="src">ilustrativo</span></div><dl class="unit-stats" style="flex-wrap:wrap;gap:20px 28px"><div><dt>Nota das entregas</dt><dd>'+(r.nota?dec1(r.nota):'—')+'</dd></div><div><dt>Entregas</dt><dd>'+r.entregas+'</dd></div><div><dt>No prazo</dt><dd>'+(r.prazo!=null?r.prazo+'%':'—')+'</dd></div><div><dt>Nota como cliente</dt><dd>'+(r.brief?dec1(r.brief):'—')+'</dd></div></dl><p class="small muted" style="margin-top:10px">Inclui o caso real de injeção na Solo USA, registrado de forma retroativa.</p></section>'
+   +   '<section class="panel pad"><div class="sec-h"><h2>Capacidade sem oferta</h2></div>'+(idle.length ? idle.map(function(c){ return '<div class="stack" style="gap:10px"><h3 style="font-size:16px">'+esc(c.nome)+'</h3>'+occHTML(c)+'<p class="small" style="color:var(--ink-2)">Sem preço, prazo e SLA, esta capacidade não aparece como opção para quem compara com o mercado.</p><div><button class="btn btn-primary btn-sm" data-act="declare" data-id="'+c.id+'">Declarar oferta</button></div></div>'; }).join('') : '<p class="empty">Todas as capacidades da unidade já têm oferta publicada.</p>')+'</section>'
+   + '</div></div>';
+}
+
+/* ---------- linhas de chamado ---------- */
+function chRow(c, wide){
+  var st = STATUS[c.status];
+  var extra = c.status==='aguardando_oferta' ? '<span class="pill '+(c.urgencia?'out':'wait')+'">'+icon(c.urgencia?'bolt':'clock',13)+prazoTxt(c)+'</span>' : '<span class="pill '+st.cls+'">'+st.label+'</span>';
+  if (c.casoReal) extra = '<span class="pill real">Caso real</span>';
+  return '<button class="row'+(wide?' row-wide':'')+'" data-act="ch" data-id="'+c.id+'">'
+   + '<div><div class="row-top"><span class="row-id">'+c.id+'</span><span class="row-title">'+esc(c.titulo)+'</span></div>'
+   + '<div class="row-meta"><span>'+unTag(c.dem)+' para '+c.forn.map(unTag).join(' + ')+'</span></div></div>'
+   + (wide ? '<div class="row-chain">'+chainMini(c)+'</div>' : '')
+   + '<div class="row-side">'+extra+(wide?'':chainMini(c))+'</div></button>';
+}
+
+/* ---------- Match ---------- */
+function viewMatch(){
+  var m = UI.match;
+  if (!m) return homePrecisa();
+  var u = unit(m.un);
+  var head = '<button class="back" data-act="nav" data-view="inicio">'+icon('back',16)+'Nova busca</button>'
+   + '<div class="ph" style="margin-bottom:16px"><div><h1>O que o grupo tem para isso</h1></div></div>'
+   + '<div class="quote">'+esc(m.text)+'<small>Pedido de '+unTag(m.un)+(m.source?' <span class="tag">'+({roteiro:'Cenário de demonstração, resposta roteirizada',ia:'IA ao vivo',local:'Busca por palavras-chave'})[m.source]+'</span>':'')+'</small></div>';
+  if (m.loading) return head + '<div class="loading" style="margin-top:16px"><span class="spinner" aria-hidden="true"></span><div style="flex:1"><b>Lendo o pedido e cruzando com o catálogo do grupo</b><p class="small muted">'+allServices().length+' serviços e '+CAPS.length+' capacidades em dez unidades. A primeira consulta pede sua autorização para usar o Claude.</p></div><button class="btn btn-ghost btn-sm" data-act="stop-search">Parar</button></div>';
+  var r = m.r, out = head;
+  if (m.note) out += '<div class="note warn" style="margin-top:12px">'+icon('info',16)+'<span>'+esc(m.note)+'</span></div>';
+  if (r.entendimento || r.requisitos.length) out += '<section class="understood" style="margin-top:18px"><h2 style="font-size:17px">O que entendemos</h2>'+(r.entendimento?'<p>'+esc(r.entendimento)+'</p>':'')+(r.idioma?'<p class="small muted">'+esc(r.idioma)+'</p>':'')+(r.requisitos.length?'<div class="req">'+r.requisitos.map(function(q){ return '<span class="tag">'+esc(q)+'</span>'; }).join('')+'</div>':'')+'</section>';
+  out += '<section class="stack" style="margin-top:20px">';
+  if (r.matches.length){ out += '<h2 style="font-size:17px">Quem no grupo atende</h2>'+r.matches.map(matchCard).join(''); }
+  if (r.combinacao){ var cb = r.combinacao, uns = []; cb.refs.forEach(function(x){ var k = refUn(x); if (uns.indexOf(k)<0) uns.push(k); });
+    out += '<div class="combo"><h3 style="font-size:17px">Solução combinada</h3><div class="combo-units">'+uns.map(unTag).join('<span class="combo-plus" aria-hidden="true">+</span>')+'</div><p>'+esc(cb.texto)+'</p><div class="btns"><button class="btn btn-primary btn-sm" data-act="open-brief" data-refs="'+esc(cb.refs.join(','))+'">Abrir chamado combinado</button></div></div>'; }
+  if (r.gap){ out += '<div class="gapbox">'+(m.gapDone?'<div class="note ok" style="background:transparent;padding:0">'+icon('check',16)+'<span>GAP registrado e cotação externa liberada. O pedido entrou no Negociômetro.</span></div>':'')+'<h3>Sem oferta interna para o núcleo do pedido</h3><p><b>'+esc(r.gap.descricao)+'</b>'+(r.gap.caminho?' <span class="tag">Caminho sugerido: '+esc(r.gap.caminho)+'</span>':'')+'</p>'+(r.gap.porque?'<p class="small" style="color:var(--ink-2)">'+esc(r.gap.porque)+'</p>':'')+(m.gapDone?'':'<div class="btns"><button class="btn btn-primary btn-sm" data-act="register-gap">Registrar GAP e liberar cotação externa</button></div>')+'</div>'; }
+  else if (r.matches.length){ out += '<div class="note">'+icon('info',16)+'<span>Nada aqui resolve? <button class="linkbtn" data-act="register-gap">Registre que o grupo não atende</button> e a cotação externa é liberada. A consulta fica no histórico de qualquer forma.</span></div>'; }
+  if (r.perguntas && r.perguntas.length) out += '<div class="note blue">'+icon('spark',16)+'<div><b>Para o briefing ficar completo</b><br>'+r.perguntas.map(esc).join('<br>')+'</div></div>';
+  return out + '</section>';
+}
+function matchCard(x){
+  var ri = refItem(x.ref); if (!ri) return '';
+  var it = ri.item, body = '';
+  if (ri.kind==='s') body = specDl(it)+'<p class="rep">'+repTxt(it.rep)+'</p>';
+  else body = occHTML(it)+'<p class="small" style="color:var(--ink-2)">Capacidade ainda sem preço, prazo e SLA. O Champion recebe o pedido e declara a oferta.</p>';
+  var btns = ri.kind==='s' ? '<button class="btn btn-primary btn-sm" data-act="open-brief" data-refs="'+it.id+'">Abrir chamado</button><button class="btn btn-ghost btn-sm" data-act="svc" data-id="'+it.id+'">Ver serviço</button>' : '<button class="btn btn-primary btn-sm" data-act="open-brief" data-refs="'+it.id+'">Pedir proposta</button>';
+  return '<article class="match'+(x.ad<50?' low':'')+'"><div class="match-score">'+x.ad+'%<small>aderência</small></div><div class="match-body"><div class="card-un">'+unTag(it.un)+(it.area?' <span class="tag">'+esc(it.area)+'</span>':'')+' <span class="tag">'+(ri.kind==='s'?'Serviço':'Capacidade')+'</span></div><h3>'+esc(it.nome)+'</h3><p class="why">'+esc(x.porque)+'</p>'+body+'<div class="btns">'+btns+'</div></div></article>';
+}
+function specDl(s){ return '<dl class="spec"><div><dt>Preço</dt><dd>'+esc(priceText(s.preco))+'</dd></div><div><dt>Prazo</dt><dd>'+esc(s.prazo)+'</dd></div><div><dt>Responde em</dt><dd>'+esc(s.resp)+'</dd></div></dl>'; }
+function occHTML(c){ if (c.ocup==null) return ''; return '<div class="occ"><div class="occ-bar" role="img" aria-label="'+c.ocup+'% ocupado"><i style="width:'+c.ocup+'%"></i></div><span class="occ-txt">'+c.ocup+'% ocupado, <b>'+(100-c.ocup)+'% livre</b> para o grupo <span class="src">ilustrativo</span></span></div>'; }
+function registerGapFromMatch(){
+  var m = UI.match; if (!m) return;
+  var desc = (m.r.gap && m.r.gap.descricao) || ('Sem oferta interna: '+m.text.slice(0,70));
+  S.gaps.unshift({t:Date.now(), desc:desc, caminho:(m.r.gap&&m.r.gap.caminho)||'', un:m.un, tipo:'estrategico'});
+  log('gap','GAP registrado por '+unit(m.un).nome+': '+desc+'. Cotação externa liberada.');
+  S.alertasSessao.unshift({t:Date.now(), tipo:'gap', texto:'Novo GAP: '+desc+'.', acao:'Soma às consultas sem oferta e entra na pauta do fórum Make/Buy/Partner'+(m.r.gap&&m.r.gap.caminho?' (caminho sugerido: '+m.r.gap.caminho+')':'')+'.'});
+  if (!m.r.gap) m.r.gap = {descricao:desc, caminho:'', porque:''};
+  m.gapDone = true; save(); render(); toast('GAP registrado. Cotação externa liberada.');
+}
+
+/* ---------- Serviços ---------- */
+function viewServicos(){
+  var n = allServices().length;
+  return '<div class="ph"><div><h1>Serviços</h1><p>O que as unidades oferecem com preço, prazo e tempo de resposta declarados. É o elo que faltava: oferta que dá para comparar com o mercado.</p></div>'
+   + '<div class="gate"><span class="small"><b>'+n+' serviços</b> com preço, prazo e SLA</span><div class="gate-bar"><i style="width:'+Math.min(100,n*10)+'%"></i></div><small>Meta do piloto: 10 em 90 dias. Este protótipo simula '+n+'.</small></div></div>'
+   + '<div class="filters"><label class="search">'+icon('search',16)+'<input id="sv-q" class="input" type="search" placeholder="Buscar por nome ou palavra" aria-label="Buscar serviços" value="'+esc(UI.servF.q)+'"></label>'
+   + '<select id="sv-un" class="input" aria-label="Unidade"><option value="">Todas as unidades</option>'+unitOptions(UI.servF.un)+'</select>'
+   + '<select id="sv-pais" class="input" aria-label="País"><option value="">Todos os países</option>'+ORDEM_PAISES.map(function(p){ return '<option value="'+p+'"'+(UI.servF.pais===p?' selected':'')+'>'+PAISES[p]+'</option>'; }).join('')+'</select></div>'
+   + '<div class="cards" id="sv-grid"></div>';
+}
+function renderServGrid(){
+  var f = UI.servF, q = normText(f.q).trim();
+  var list = allServices().filter(function(s){ var u = unit(s.un); if (f.un && s.un!==f.un) return false; if (f.pais && u.pais!==f.pais) return false; if (q && normText(s.nome+' '+s.desc+' '+u.nome+' '+(s.area||'')+' '+(s.tags||[]).join(' ')).indexOf(q)<0) return false; return true; });
+  var g = $('#sv-grid'); if (!g) return;
+  g.innerHTML = list.length ? list.map(function(s){
+    return '<article class="card"><div class="card-un">'+unTag(s.un)+(s.area?' <span class="tag">'+esc(s.area)+'</span>':'')+(s.novo?' <span class="pill done">Publicado agora</span>':'')+'</div><h3>'+esc(s.nome)+'</h3><p>'+esc(s.desc)+'</p>'+specDl(s)+'<p class="rep">'+repTxt(s.rep)+'</p>'+(s.caso?'<p class="evid">Inclui o caso real na Solo USA.</p>':'')+'<div class="btns"><button class="btn btn-primary btn-sm" data-act="open-brief" data-refs="'+s.id+'">Abrir chamado</button><button class="btn btn-ghost btn-sm" data-act="svc" data-id="'+s.id+'">Detalhes</button></div></article>';
+  }).join('') : '<p class="empty">Nenhum serviço com esses filtros. Se o grupo não oferece, a busca do Início registra o GAP.</p>';
+}
+
+/* ---------- Capacidades ---------- */
+function viewCapacidades(){
+  var tipos = [['','Todas'],['Ativo','Ativos'],['Competência','Competências'],['Rede','Redes']];
+  return '<div class="ph"><div><h1>Capacidades</h1><p>O que existe instalado no grupo, ofertado ou não. Ativo parado é custo fixo que todas as unidades pagam: ocupar é diluir.</p></div></div>'
+   + '<div class="filters"><div class="chips">'+tipos.map(function(t){ return '<button class="chip" data-act="cap-tipo" data-t="'+t[0]+'" aria-pressed="'+(UI.capF.tipo===t[0])+'">'+t[1]+'</button>'; }).join('')+'</div>'
+   + '<label class="inline-f"><input type="checkbox" id="cap-folga"'+(UI.capF.folga?' checked':'')+' style="accent-color:var(--blue);width:16px;height:16px"> Só ativos com folga acima de 30%</label></div>'
+   + '<div class="cards" id="cap-grid"></div>';
+}
+function renderCapGrid(){
+  var f = UI.capF;
+  var list = CAPS.filter(function(c){ if (f.tipo && c.tipo!==f.tipo) return false; if (f.folga && !(c.ocup!=null && 100-c.ocup>30)) return false; return true; });
+  var g = $('#cap-grid'); if (!g) return;
+  g.innerHTML = list.length ? list.map(function(c){
+    var of = capOfertas(c), mineCap = S.persona==='entrega' && c.un===personaUn();
+    var status = of.length ? '<div class="offered">'+icon('check',14)+'<div><b>Ofertada como serviço</b>'+of.map(function(id){ return '<button class="linkbtn" data-act="svc" data-id="'+id+'">'+esc(svc(id).nome)+'</button>'; }).join('')+'</div></div>'
+      : '<p class="small" style="color:var(--amber-ink);font-weight:600">Ainda não é serviço: sem preço, prazo e SLA.</p>';
+    var btn = of.length ? '' : (mineCap ? '<button class="btn btn-primary btn-sm" data-act="declare" data-id="'+c.id+'">Declarar oferta</button>' : '<button class="btn btn-primary btn-sm" data-act="open-brief" data-refs="'+c.id+'">Pedir proposta</button>');
+    return '<article class="card"><div class="card-un">'+unTag(c.un)+' <span class="tag">'+c.tipo+'</span></div><h3>'+esc(c.nome)+'</h3><p>'+esc(c.desc)+'</p>'+occHTML(c)+(c.evid?'<p class="evid">'+esc(c.evid)+'</p>':'')+status+(btn?'<div class="btns">'+btn+'</div>':'')+'</article>';
+  }).join('') : '<p class="empty">Nenhuma capacidade com esses filtros.</p>';
+}
+
+/* ---------- Chamados ---------- */
+var CH_FILTERS = [['todos','Todos'],['andamento','Em andamento'],['concluidos','Valor retido'],['fora','Saiu do grupo']];
+function viewChamados(){
+  var f = UI.chF;
+  var list = S.chamados.filter(function(c){
+    if (f==='andamento') return ['aguardando_oferta','proposta','em_entrega','avaliacao'].indexOf(c.status)>=0;
+    if (f==='concluidos') return c.status==='concluido';
+    if (f==='fora') return c.status==='comprou_fora' || c.status==='externo_liberado';
+    return true;
+  });
+  return '<div class="ph"><div><h1>Chamados</h1><p>Toda consulta interna fica registrada, da pergunta à avaliação. Inclusive quando a unidade decide comprar fora.</p></div></div>'
+   + '<div class="filters"><div class="chips">'+CH_FILTERS.map(function(x){ return '<button class="chip" data-act="filter-ch" data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>'; }).join('')+'</div></div>'
+   + '<section class="panel" style="padding:6px 16px">'+(list.length ? '<div class="rows">'+list.map(function(c){ return chRow(c,true); }).join('')+'</div>' : '<p class="empty">Nenhum chamado neste filtro.</p>')+'</section>';
+}
+
+/* ---------- Detalhe do chamado ---------- */
+function viewChamado(){
+  var ch = chById(UI.chamadoId);
+  if (!ch) return '<button class="back" data-act="nav" data-view="chamados">'+icon('back',16)+'Chamados</button><p class="empty">Chamado não encontrado.</p>';
+  var anim = UI.lastAdvance && UI.lastAdvance.id===ch.id ? UI.lastAdvance : null; UI.lastAdvance = null;
+  var st = STATUS[ch.status];
+  var refs = (ch.refs||[ch.ref]).map(refName).filter(Boolean).join(' + ');
+  var out = '<button class="back" data-act="nav" data-view="chamados">'+icon('back',16)+'Chamados</button>'
+   + '<div class="d-head"><div class="row-top"><span class="row-id">'+ch.id+'</span>'+(ch.casoReal?'<span class="pill real">Caso real</span>':'<span class="pill '+st.cls+'">'+st.label+'</span>')+(ch.urgencia&&ch.status==='aguardando_oferta'?'<span class="pill out">'+icon('bolt',13)+'Modo urgência</span>':'')+'</div>'
+   + '<h1>'+esc(ch.titulo)+'</h1><div class="route"><span>'+unTag(ch.dem)+'</span><span aria-hidden="true">→</span><span>'+ch.forn.map(unTag).join(' + ')+'</span>'+'</div>'+(refs?'<p class="small muted">'+esc(refs)+'</p>':'')+'</div>';
+  if (crossBorder(ch.dem, ch.forn)) out += '<div class="note warn">'+icon('globe',16)+'<span>Transação entre países. O preço precisa seguir as regras de preço de transferência entre jurisdições e passa pela Controladoria antes do aceite.</span></div>';
+  out += '<div class="panel" style="padding:14px 18px 8px;margin-top:14px"><div class="chain-wrap">'+chainBig(ch, anim)+'</div>'+chainCompact(ch)+'</div>';
+  out += '<div class="detail"><div class="stack">'
+   + '<section class="panel pad"><h2 style="font-size:17px;margin-bottom:12px">Briefing</h2><dl class="kv"><dt>O que precisa</dt><dd style="white-space:pre-line">'+esc(ch.descricao||'—')+'</dd>'
+   + '<dt>Prazo desejado</dt><dd>'+esc(ch.briefing.prazo||'—')+'</dd><dt>Volume ou escopo</dt><dd>'+esc(ch.briefing.volume||'—')+'</dd><dt>Critério de aceite</dt><dd>'+esc(ch.briefing.aceite||'não informado')+'</dd>'
+   + (ch.briefing.nota!=null?'<dt>Qualidade do briefing</dt><dd>'+ch.briefing.nota+' de 5</dd>':'')+'</dl></section>'
+   + '<section class="panel pad"><h2 style="font-size:17px;margin-bottom:14px">Linha do tempo</h2><ol class="tl">'+ch.eventos.map(function(e){
+       var cls = e.sys ? 'sys' : /comprou fora|liberad|sem capacidade|vencid/i.test(e.texto) ? 'out' : /retido|avaliações registradas/i.test(e.texto) ? 'ok' : '';
+       return '<li><span class="dot '+cls+'" aria-hidden="true"></span><div><div class="tl-when">'+fmtDate(e.t)+', '+esc(e.quem)+'</div><div>'+esc(e.texto)+'</div></div></li>'; }).join('')+'</ol></section>'
+   + '</div><aside class="panel act" aria-label="Próxima ação">'+actionPanel(ch)+'</aside></div>';
+  return out;
+}
+function owner(txt){ return '<p class="owner">'+icon('user',14)+'Quem age agora: '+esc(txt)+'</p>'; }
+function champ(id){ return 'Champion '+da(id); }
+function actionPanel(ch){
+  var forn = unit(ch.forn[0]), dem = unit(ch.dem), p = ch.proposta;
+  if (ch.status==='aguardando_oferta'){
+    var r = refItem(ch.ref), s = r && r.kind==='s' ? r.item : null;
+    var pv = s ? s.preco.v : '', pm = s ? s.preco.m : 'BRL', por = s ? s.preco.por : '';
+    return owner(champ(ch.forn[0]))
+     + '<h2>Primeira oferta</h2><div class="countdown'+(ch.urgencia?' urg':'')+'">'+icon(ch.urgencia?'bolt':'clock',16)+prazoTxt(ch)+'</div>'
+     + '<p class="small" style="color:var(--ink-2)">'+(ch.urgencia?'Sem resposta em 48 h, a cotação externa é liberada e o atraso vira GAP de capacidade de resposta.':'A cotação externa só é liberada depois da proposta interna ou do fim do prazo.')+(s?' Valores sugeridos a partir do catálogo.':' Esta capacidade ainda não tem oferta: a proposta define preço e prazo pela primeira vez.')+'</p>'
+     + '<div class="form-grid"><div class="f"><label for="p-v">Preço</label><input id="p-v" class="input" type="number" min="0" step="any" inputmode="decimal" value="'+esc(pv)+'"></div>'
+     + '<div class="f"><label for="p-m">Moeda</label><select id="p-m" class="input">'+['BRL','USD','EUR'].map(function(m){ return '<option'+(m===pm?' selected':'')+'>'+m+'</option>'; }).join('')+'</select></div></div>'
+     + '<div class="f"><label for="p-por">Unidade de preço</label><input id="p-por" class="input" value="'+esc(por)+'" placeholder="ex.: pelo lote, por hora-máquina"></div>'
+     + '<div class="form-grid"><div class="f"><label for="p-prazo">Prazo de entrega</label><input id="p-prazo" class="input" value="'+esc(s?s.prazo:'')+'"></div><div class="f"><label for="p-sla">Compromisso (SLA)</label><input id="p-sla" class="input" placeholder="ex.: inspeção inclusa"></div></div>'
+     + '<div class="btns"><button class="btn btn-primary" data-act="prop-submit" data-id="'+ch.id+'">Enviar proposta</button></div>'
+     + '<div class="btns"><button class="btn btn-ghost btn-sm" data-act="prop-decline" data-id="'+ch.id+'">Sem capacidade agora</button><button class="btn btn-ghost btn-sm" data-act="prop-expire" data-id="'+ch.id+'">Simular prazo vencido</button></div>'
+     + '<p class="small muted">Na demonstração, qualquer perfil pode agir pelos dois lados.</p>';
+  }
+  if (ch.status==='proposta'){
+    var e = ch.externa || {};
+    return owner(dem.nome)
+     + '<h2>Decidir e registrar</h2>'
+     + '<div class="cmp"><div></div><div>Interno</div><div>Mercado</div>'
+     + '<div class="k">Preço</div><div><b>'+money(p.v,p.m)+'</b><br><span class="small muted">'+esc(p.por)+'</span></div><div><input id="e-v" class="input" type="number" min="0" step="any" inputmode="decimal" aria-label="Preço da cotação externa" value="'+esc(e.v!=null?e.v:'')+'" placeholder="cotação"></div>'
+     + '<div class="k">Prazo</div><div>'+esc(p.prazo)+'</div><div><input id="e-p" class="input" aria-label="Prazo da cotação externa" value="'+esc(e.prazo||'')+'" placeholder="prazo"></div>'
+     + '<div class="k">SLA</div><div>'+esc(p.sla||'—')+'</div><div class="muted">—</div></div>'
+     + '<p class="diff" id="diff">'+diffTxt(p, e.v)+'</p>'
+     + '<p class="small" style="color:var(--ink-2)">Política Make/Buy/Partner, exemplo a ser definido pela alta gestão: o interno até 10% acima do mercado é preferível quando aprofunda uma competência do grupo ou entrega antes.</p>'
+     + '<div class="btns"><button class="btn btn-primary" data-act="dec-in" data-id="'+ch.id+'">Contratar interno</button><button class="btn btn-ghost" data-act="dec-out-show">Comprar fora</button></div>'
+     + '<div id="out-form" class="stack" style="gap:10px" hidden><div class="f"><span class="lab">Motivo</span><div class="radios" role="radiogroup" aria-label="Motivo">'+MOTIVOS.map(function(mo){ return '<label><input type="radio" name="mot" value="'+mo+'"> '+mo+'</label>'; }).join('')+'</div></div>'
+     + '<div class="f"><label for="just">Justificativa</label><textarea id="just" class="input" placeholder="O que faltou para o interno vencer? Isso vai para o plano de desenvolvimento '+esc(da(ch.forn[0]))+'."></textarea></div>'
+     + '<button class="btn btn-warn" id="dec-out-btn" data-act="dec-out" data-id="'+ch.id+'" disabled>Registrar compra externa</button><p class="small muted">Exige motivo e pelo menos 20 caracteres de justificativa.</p></div>'
+     + '<p class="rule">Consultar dentro é regra. Comprar dentro é mérito.</p>';
+  }
+  if (ch.status==='em_entrega'){
+    return owner(champ(ch.forn[0]))
+     + '<h2>Entrega com compromisso</h2><dl class="kv" style="grid-template-columns:110px 1fr"><dt>Contratado</dt><dd>'+money(p.v,p.m)+' '+esc(p.por)+'</dd><dt>Prazo</dt><dd>'+esc(p.prazo)+'</dd><dt>SLA</dt><dd>'+esc(p.sla||'—')+'</dd><dt>Responsável</dt><dd>'+esc(p.resp||champ(ch.forn[0]))+'</dd></dl>'
+     + '<div class="f"><span class="lab">Entregue no prazo?</span><div class="radios"><label><input type="radio" name="np" value="1" checked> Sim</label><label><input type="radio" name="np" value="0"> Não</label></div></div>'
+     + '<div class="btns"><button class="btn btn-primary" data-act="deliver" data-id="'+ch.id+'">Registrar entrega</button></div>';
+  }
+  if (ch.status==='avaliacao'){
+    return owner('as duas pontas')
+     + '<h2>Avaliação bilateral</h2><p class="small" style="color:var(--ink-2)">Quem pediu avalia a entrega. Quem entregou avalia o briefing. As duas notas são públicas dentro do grupo.</p>'
+     + starBlock('entrega', esc(dem.nome)+' avalia a entrega') + starBlock('briefing', esc(forn.nome)+' avalia o briefing')
+     + '<div class="f"><label for="rate-c">Comentário (opcional)</label><textarea id="rate-c" class="input" style="min-height:70px"></textarea></div>'
+     + '<div class="btns"><button class="btn btn-primary" id="rate-btn" data-act="rate" data-id="'+ch.id+'" disabled>Registrar avaliações</button></div>';
+  }
+  if (ch.status==='concluido'){
+    var a = ch.avaliacao;
+    return '<h2>Valor retido no grupo</h2>'
+     + (ch.casoReal ? '<p class="big-money" style="font-size:22px">Redução de custo na casa de centenas de milhares de dólares</p><p class="small muted">Relato do caso real. Preço do serviço e avaliações não foram registrados na época, por isso não aparecem aqui.</p>' : '<p class="big-money">'+money(p.v,p.m)+'</p><p class="small muted">'+esc(p.por)+', pago a '+esc(forn.nome)+' em vez de um fornecedor externo.</p>')
+     + (a ? '<dl class="kv" style="grid-template-columns:130px 1fr"><dt>Entrega</dt><dd><span class="star">★</span> '+a.entrega+' de 5</dd><dt>Briefing</dt><dd><span class="star">★</span> '+a.briefing+' de 5</dd>'+(a.comentario?'<dt>Comentário</dt><dd>“'+esc(a.comentario)+'”</dd>':'')+'</dl>' : '')
+     + '<div class="note ok">'+icon('check',16)+'<span>Volta como inteligência: reputação '+esc(da(ch.forn[0]))+', preço de referência e lead time interno atualizados.</span></div>';
+  }
+  if (ch.status==='comprou_fora'){
+    var d = ch.decisao;
+    return '<h2>Decisão registrada: compra externa</h2><dl class="kv" style="grid-template-columns:110px 1fr"><dt>Motivo</dt><dd><b>'+esc(d.motivo)+'</b></dd><dt>Justificativa</dt><dd>“'+esc(d.just)+'”</dd>'+(p?'<dt>Interno</dt><dd>'+money(p.v,p.m)+', '+esc(p.prazo)+'</dd>':'')+(ch.externa&&ch.externa.v?'<dt>Mercado</dt><dd>'+money(ch.externa.v,p?p.m:'BRL')+(ch.externa.prazo?', '+esc(ch.externa.prazo):'')+'</dd>':'')+'</dl>'
+     + '<div class="note out">'+icon('alert',16)+'<span>Vai para o plano de desenvolvimento '+esc(da(ch.forn[0]))+'. Recusas recorrentes pelo mesmo motivo disparam alerta para o Champion e para a liderança.</span></div>'
+     + '<p class="small" style="color:var(--ink-2)">Perder com número declarado é o modelo funcionando: a crença de que o interno é caro ou lento vira fato medido.</p>';
+  }
+  if (ch.status==='externo_liberado'){
+    var l = ch.liberacao || {};
+    return '<h2>Cotação externa liberada</h2><p>'+(l.motivo==='prazo'?'O prazo da primeira oferta venceu sem resposta.':'A unidade fornecedora declarou que não tem capacidade agora.')+'</p>'
+     + '<div class="note warn">'+icon('flag',16)+'<span>GAP '+(l.motivo==='prazo'?'de capacidade de resposta':'operacional de capacidade')+' registrado: '+esc(forn.nome)+'. Entra no Negociômetro.</span></div>';
+  }
+  return '';
+}
+function starBlock(key, label){ return '<div class="f"><span class="lab">'+label+'</span><div class="stars" data-key="'+key+'" data-val="0" role="group" aria-label="'+label+'">'+[1,2,3,4,5].map(function(n){ return '<button type="button" data-act="star" data-n="'+n+'" aria-label="'+n+' de 5">★</button>'; }).join('')+'</div></div>'; }
+function diffTxt(p, ev){
+  ev = parseFloat(ev);
+  if (!p || !ev || isNaN(ev)) return '<span class="muted" style="font-weight:500">Anexe a cotação externa para comparar.</span>';
+  var pct = Math.round((p.v-ev)/ev*100);
+  if (pct>0) return '<span class="diff '+(pct<=10?'mid':'up')+'">Interno '+pct+'% acima do mercado'+(pct<=10?', dentro da tolerância do exemplo de política':', acima da tolerância do exemplo de política')+'.</span>';
+  if (pct<0) return '<span class="diff down">Interno '+Math.abs(pct)+'% abaixo do mercado.</span>';
+  return '<span class="diff">Mesmo preço do mercado.</span>';
+}
+
+/* ---------- ações do ciclo ---------- */
+function ev(ch, quem, texto, sys){ ch.eventos.push({t:Date.now(), quem:quem, texto:texto, sys:!!sys}); }
+function submitProposal(id){
+  var ch = chById(id); if (!ch) return;
+  var v = parseFloat($('#p-v').value), m = $('#p-m').value, por = $('#p-por').value.trim(), prazo = $('#p-prazo').value.trim(), sla = $('#p-sla').value.trim();
+  if (!v || v<=0){ toast('Informe o preço da proposta.'); $('#p-v').focus(); return; }
+  if (!prazo){ toast('Informe o prazo de entrega.'); $('#p-prazo').focus(); return; }
+  ch.proposta = {v:v, m:m, por:por||'pelo escopo', prazo:prazo, sla:sla, resp:champ(ch.forn[0])};
+  ch.status = 'proposta';
+  ev(ch, unit(ch.forn[0]).nome, 'Proposta enviada: '+money(v,m)+' '+(por||'pelo escopo')+', em '+prazo+'.');
+  log('proposta', ch.id+': '+unit(ch.forn[0]).nome+' declarou preço e prazo.');
+  UI.lastAdvance = {id:id, elo:1}; save(); render(); toast('Proposta enviada. A decisão agora é '+da(ch.dem)+'.');
+}
+function liberarExterno(id, motivo){
+  var ch = chById(id); if (!ch) return;
+  var f = unit(ch.forn[0]).nome;
+  ch.status = 'externo_liberado'; ch.liberacao = {motivo:motivo};
+  ev(ch, 'ELEVA Hub', motivo==='prazo' ? 'Prazo da primeira oferta vencido. Cotação externa liberada.' : f+' declarou que não tem capacidade agora. Cotação externa liberada.', true);
+  var desc = motivo==='prazo' ? 'Resposta fora do prazo: '+f : 'Sem capacidade agora: '+f+' ('+refName(ch.ref)+')';
+  S.gaps.unshift({t:Date.now(), desc:desc, tipo:'operacional', un:ch.dem});
+  log('gap', ch.id+': GAP operacional registrado. '+desc+'.');
+  S.alertasSessao.unshift({t:Date.now(), tipo:'out', texto:desc+'.', acao:'Alerta enviado ao '+champ(ch.forn[0])+' com a análise do padrão.'});
+  UI.lastAdvance = {id:id}; save(); render(); toast('Cotação externa liberada. GAP registrado.');
+}
+function decideInterno(id){
+  var ch = chById(id); if (!ch) return;
+  var ext = readExternal(ch);
+  ch.decisao = {tipo:'interno', t:Date.now()}; ch.status = 'em_entrega';
+  ev(ch, unit(ch.dem).nome, 'Decisão registrada: contratou interno'+(ext?' (mercado: '+money(ext.v,ch.proposta.m)+')':'')+'.');
+  log('interno', ch.id+': '+unit(ch.dem).nome+' contratou '+unit(ch.forn[0]).nome+' por '+money(ch.proposta.v,ch.proposta.m)+'.', {v:ch.proposta.v, m:ch.proposta.m});
+  UI.lastAdvance = {id:id, elo:2}; save(); render(); toast('Decisão registrada: contratação interna.');
+}
+function readExternal(ch){ var vEl = $('#e-v'), pEl = $('#e-p'); var v = vEl ? parseFloat(vEl.value) : NaN; var pz = pEl ? pEl.value.trim() : ''; if (!isNaN(v) && v>0){ ch.externa = {v:v, prazo:pz}; return ch.externa; } if (pz){ ch.externa = {v:null, prazo:pz}; } return null; }
+function decideExterno(id){
+  var ch = chById(id); if (!ch) return;
+  var mot = document.querySelector('input[name="mot"]:checked'), just = $('#just').value.trim();
+  if (!mot || just.length<20){ toast('Escolha o motivo e escreva a justificativa.'); return; }
+  readExternal(ch);
+  ch.decisao = {tipo:'externo', motivo:mot.value, just:just, t:Date.now()}; ch.status = 'comprou_fora'; ch.sessao = true;
+  var f = unit(ch.forn[0]);
+  ev(ch, unit(ch.dem).nome, 'Decisão registrada: comprou fora. Motivo: '+mot.value.toLowerCase()+'.');
+  ev(ch, 'ELEVA Hub', 'Justificativa enviada ao plano de desenvolvimento '+da(ch.forn[0])+'.', true);
+  log('externo', ch.id+': '+unit(ch.dem).nome+' comprou fora. Motivo: '+mot.value.toLowerCase()+'.', {motivo:mot.value});
+  var key = ch.forn[0]+'|'+mot.value;
+  var n = (BASE_RECUSAS[key]||0) + S.chamados.filter(function(c){ return c.sessao && c.status==='comprou_fora' && c.forn[0]===ch.forn[0] && c.decisao.motivo===mot.value; }).length;
+  S.alertasSessao.unshift(n>=3
+    ? {t:Date.now(), tipo:'out', texto:f.nome+' perdeu '+n+' oportunidades internas por '+mot.value.toLowerCase()+' no trimestre.', acao:'Alerta automático para o Champion e a liderança. Ação recomendada: '+ACAO_MOTIVO[mot.value]+'.'}
+    : {t:Date.now(), tipo:'out', texto:'Recusa registrada: '+f.nome+' (motivo: '+mot.value.toLowerCase()+').', acao:'Entrou no plano de desenvolvimento da unidade. Se o motivo se repetir, a liderança é alertada.'});
+  UI.lastAdvance = {id:id}; save(); render(); toast('Decisão registrada. A justificativa foi para o plano de desenvolvimento '+da(ch.forn[0])+'.');
+}
+function registrarEntrega(id){
+  var ch = chById(id); if (!ch) return;
+  var np = document.querySelector('input[name="np"]:checked');
+  ch.entrega = {noPrazo: !np || np.value==='1', t:Date.now()}; ch.status = 'avaliacao';
+  ev(ch, unit(ch.forn[0]).nome, 'Entrega registrada'+(ch.entrega.noPrazo?', no prazo.':', com atraso.'));
+  log('entrega', ch.id+': entrega registrada'+(ch.entrega.noPrazo?' no prazo':' com atraso')+'.');
+  UI.lastAdvance = {id:id, elo:3}; save(); render(); toast('Entrega registrada. Falta a avaliação das duas pontas.');
+}
+function setStar(btn){
+  var box = btn.parentNode, n = +btn.dataset.n; box.dataset.val = n;
+  Array.prototype.forEach.call(box.children, function(b, i){ b.classList.toggle('on', i<n); b.setAttribute('aria-pressed', String(i<n)); });
+  var all = document.querySelectorAll('.stars'), ok = true; Array.prototype.forEach.call(all, function(s){ if (+s.dataset.val<1) ok = false; });
+  var rb = $('#rate-btn'); if (rb) rb.disabled = !ok;
+}
+function registrarAvaliacao(id){
+  var ch = chById(id); if (!ch) return;
+  var e = +$('.stars[data-key="entrega"]').dataset.val, b = +$('.stars[data-key="briefing"]').dataset.val;
+  if (!e || !b) return;
+  ch.avaliacao = {entrega:e, briefing:b, comentario:($('#rate-c').value||'').trim()}; ch.status = 'concluido';
+  ev(ch, 'ELEVA Hub', 'Avaliações registradas: entrega '+e+' de 5, briefing '+b+' de 5. Valor retido no grupo.', true);
+  log('concluido', ch.id+': valor retido no grupo, '+money(ch.proposta.v,ch.proposta.m)+'.', {v:ch.proposta.v, m:ch.proposta.m});
+  UI.lastAdvance = {id:id, elo:4, loop:true}; save(); render(); toast('Valor retido no grupo. A cadeia fechou.');
+}
+
+/* ---------- Unidades ---------- */
+function viewUnidades(){
+  return '<div class="ph"><div><h1>Unidades</h1><p>Cada unidade é cliente e fornecedora ao mesmo tempo. A reputação vem das entregas e dos pedidos, avaliados nas duas pontas.</p></div><span class="src">Reputação ilustrativa</span></div>'
+   + ORDEM_PAISES.map(function(pc){ var us = UNITS.filter(function(u){ return u.pais===pc; });
+     return '<section class="country"><h2>'+cc(pc)+' '+PAISES[pc]+'</h2><div class="units">'+us.map(function(u){
+       var r = REP[u.id] || {}, ns = allServices().filter(function(s){ return s.un===u.id; }).length, nc = CAPS.filter(function(c){ return c.un===u.id; }).length;
+       return '<article class="panel unit"><span class="tag" style="align-self:flex-start">'+esc(u.tipo)+'</span><h3>'+esc(u.nome)+'</h3><p>'+esc(u.resumo)+'</p>'
+        + '<dl class="unit-stats"><div><dt>Serviços</dt><dd>'+ns+'</dd></div><div><dt>Capacidades</dt><dd>'+nc+'</dd></div></dl>'
+        + '<p class="rep">Como fornecedora: '+repTxt(r)+'</p><p class="rep">Como cliente: '+(r.brief?'briefing nota '+dec1(r.brief)+' de 5':'sem pedidos avaliados')+'</p>'
+        + '<div class="btns"><button class="btn btn-ghost btn-sm" data-act="serv-un" data-un="'+u.id+'">Ver serviços</button></div></article>'; }).join('')+'</div></section>'; }).join('');
+}
+
+/* ---------- Negociômetro ---------- */
+function viewNeg(){ return '<div class="ph"><div><h1>Negociômetro</h1><p>Ver o que circula entre as unidades, entender por quê e agir. A inteligência é consequência das transações registradas, não uma função do primeiro dia.</p></div></div>'+negBlock(); }
+function sessStats(){
+  var r = S.registro;
+  var sum = function(tipo){ return r.filter(function(x){ return x.tipo===tipo && x.m==='BRL'; }).reduce(function(a,x){ return a+(x.v||0); },0); };
+  return {abertos:r.filter(function(x){ return x.tipo==='aberto'; }).length, decisoes:r.filter(function(x){ return x.tipo==='interno'||x.tipo==='externo'; }).length, gaps:r.filter(function(x){ return x.tipo==='gap'; }).length, contratado:sum('interno'), retido:sum('concluido'), outros:r.filter(function(x){ return (x.tipo==='interno') && x.m && x.m!=='BRL'; })};
+}
+function fmtMi(v){ return 'R$ '+(v/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mi'; }
+function negBlock(){
+  var s = sessStats();
+  var mode = UI.negMode, stage = UI.negTile ? 2 : 0;
+  var html = '<section class="neg" aria-label="Negociômetro"><div class="neg-head"><div class="neg-title">Negociômetro</div><div class="neg-ctrl">'
+   + '<div class="vea" aria-hidden="true"><span class="'+(stage===0?'on':'')+'">Ver</span><span class="'+(stage===2?'on':'')+'">Explicar</span><span class="'+(stage===2?'on':'')+'">Agir</span></div>'
+   + '<div class="seg" role="group" aria-label="Camada"><button data-act="neg-mode" data-m="op" aria-pressed="'+(mode==='op')+'">Operacional</button><button data-act="neg-mode" data-m="est" aria-pressed="'+(mode==='est')+'">Estratégico</button></div>'
+   + '<span class="tag-illus">protótipo ilustrativo</span></div></div>'
+   + '<p class="neg-sub">Números ilustrativos. Hoje nenhum deles é medido: o painel passa a existir quando as consultas, decisões e avaliações forem registradas. Os contadores abaixo são reais desta demonstração.</p>'
+   + '<div class="sess"><span><b>'+s.abertos+'</b> chamados abertos</span><span><b>'+s.decisoes+'</b> decisões registradas</span><span><b>'+s.gaps+'</b> GAPs registrados</span>'+(s.contratado?'<span><b>'+money(s.contratado,'BRL')+'</b> contratados dentro</span>':'')+'</div>';
+  if (mode==='op'){
+    html += '<div class="tiles">'+tileHTML('volume', s)+tileHTML('evitavel', s)+tileHTML('ranking', s)+tileHTML('gaps', s)+tileHTML('ociosa', s)+tileHTML('lead', s)+'</div>';
+    if (UI.negTile){ var T = TILES[UI.negTile]; html += '<div class="explain" aria-live="polite"><div><h4>O que mostra</h4><p>'+T.o+'</p></div><div><h4>De onde vem</h4><p>'+T.d+'</p></div><div><h4>Para agir</h4><p>'+T.a+'</p><button class="btn btn-sm btn-neg" data-act="neg-go" data-go="'+T.go+'">'+T.btn+'</button></div></div>'; }
+  } else html += strategicHTML();
+  html += '</section>';
+  html += '<div class="below"><section class="panel pad"><div class="sec-h"><h2>Alertas automáticos</h2></div><ul class="alerts">'+alertsHTML()+'</ul></section>'
+   + '<section class="panel pad"><div class="sec-h"><h2>Registro desta demonstração</h2></div>'+(S.registro.length ? '<ul class="alerts">'+S.registro.slice(0,12).map(function(e){ var ic = e.tipo==='externo'||e.tipo==='gap' ? 'out' : e.tipo==='concluido'||e.tipo==='interno' ? 'ok' : 'n'; return '<li><span class="ic '+ic+'">'+icon(e.tipo==='gap'?'flag':e.tipo==='externo'?'alert':'check',16)+'</span><div>'+esc(e.texto)+'<small>'+relTime(e.t)+'</small></div></li>'; }).join('')+'</ul>' : '<p class="empty">Nada registrado ainda. Abra um chamado no Início e acompanhe até a avaliação: cada passo aparece aqui.</p>')+'</section></div>';
+  return html;
+}
+function tileHTML(k, s){
+  var T = TILES[k], fig = '', num = '';
+  if (k==='volume'){ var vals = [820,1040,960,1310,1480,1760], extra = s.contratado/1000, max = 2000;
+    fig = '<svg viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true">'+vals.map(function(v,i){ var x = 6+i*33.2, h = v/max*58, eh = i===5 ? Math.min(58-h, extra/max*58) : 0; return '<rect class="nb" x="'+x+'" y="'+(62-h)+'" width="22" height="'+h+'" rx="3"/>'+(eh>0?'<rect class="na" x="'+x+'" y="'+(62-h-eh-1)+'" width="22" height="'+Math.max(eh,2)+'" rx="2"/>':''); }).join('')+'</svg>';
+    num = fmtMi(7370000/1000+s.contratado/1000)+'<small>no semestre'+(s.contratado?', inclui esta demonstração':'')+'</small>'; }
+  if (k==='evitavel'){ fig = lineSVG([[2.9,2.7,2.6,2.2,2.0,1.7],'c']); num = 'R$ 1,7 mi<small>em outubro, contra R$ 2,9 mi em maio</small>'; }
+  if (k==='ranking'){ var rk = [['RodoJacto',92],['Síntegra',85],['Jacto Agrícola',74],['Hub de Inovação',61]];
+    fig = '<div class="rk">'+rk.map(function(x){ return '<div><span>'+x[0]+'</span><i style="width:'+x[1]+'%"></i></div>'; }).join('')+'</div>'; num = ''; }
+  if (k==='gaps'){ var g = [[6,3],[5,4],[7,3],[4,5],[5,4]], add = s.gaps;
+    fig = '<svg viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true">'+g.map(function(v,i){ var x = 12+i*38, op = Math.min(12, v[0]+(i===4?add:0)), es = v[1], k2 = 5.4; return '<rect class="na" x="'+x+'" y="'+(62-es*k2)+'" width="26" height="'+(es*k2)+'" rx="2"/><rect class="nb" x="'+x+'" y="'+(62-es*k2-op*k2/1.6-2)+'" width="26" height="'+(op*k2/1.6)+'" rx="2"/>'; }).join('')+'</svg>';
+    num = '<span class="legend"><span>operacional</span><span class="a">estratégico</span></span>'; }
+  if (k==='ociosa'){ var amb = [4,6,8,10,14,18];
+    fig = '<svg viewBox="0 0 200 40" aria-hidden="true" style="height:44px">'+Array.apply(null,{length:20}).map(function(_,i){ var r = Math.floor(i/10), c = i%10; return '<rect class="'+(amb.indexOf(i)>=0?'na':'nd')+'" x="'+(4+c*19.4)+'" y="'+(2+r*19)+'" width="15" height="15" rx="3"/>'; }).join('')+'</svg>';
+    num = '32% livre<small>média dos ativos declarados</small>'; }
+  if (k==='lead'){ fig = lineSVG([[21,19,18,15,13,12],'b'],[[14,15,14,13,14,14],'g'], 8, 24); num = '12 dias interno<small>contra 14 no mercado (mediana)</small>'; }
+  return '<button class="tile" data-act="neg-tile" data-t="'+k+'" aria-pressed="'+(UI.negTile===k)+'"><h3>'+T.t+'</h3>'+fig+(num?'<div class="fig">'+num+'</div>':'')+'</button>';
+}
+function lineSVG(a, b, min, max){
+  var all = a[0].concat(b ? b[0] : []); min = min != null ? min : Math.min.apply(null, all)*0.9; max = max != null ? max : Math.max.apply(null, all)*1.05;
+  var pts = function(vals){ return vals.map(function(v,i){ return (6+i*(188/(vals.length-1))).toFixed(1)+','+(4+(1-(v-min)/(max-min))*54).toFixed(1); }).join(' '); };
+  return '<svg viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true">'+(b?'<polyline class="nl '+b[1]+'" points="'+pts(b[0])+'"/>':'')+'<polyline class="nl '+a[1]+'" points="'+pts(a[0])+'"/></svg>';
+}
+function strategicHTML(){
+  var rows = GAPS_BASE.map(function(g){ return {desc:g.desc, n:g.n, quem:g.quem, cam:g.cam, key:g.key, plus:0}; });
+  S.gaps.filter(function(g){ return g.tipo==='estrategico'; }).forEach(function(g){
+    var t = normText(g.desc);
+    if (t.indexOf('eletromagnetica')>=0 || t.indexOf(' emc ')>=0){ rows[0].plus++; return; }
+    rows.push({desc:g.desc, n:0, quem:unit(g.un).nome, cam:g.caminho||'a definir', plus:1});
+  });
+  var idle = CAPS.filter(function(c){ return c.ocup!=null; }).sort(function(a,b){ return a.ocup-b.ocup; }).slice(0,4);
+  return '<div class="strat"><div class="sbox"><h3>GAPs recorrentes, pauta do fórum Make/Buy/Partner</h3><div class="overflow"><table class="gt"><thead><tr><th>Capacidade que falta</th><th>Consultas</th><th>Caminho</th><th></th></tr></thead><tbody>'
+   + rows.map(function(r,i){ var inForum = (S.forum||[]).indexOf(r.desc)>=0; return '<tr><td>'+esc(r.desc)+'<br><span style="color:var(--neg-ink-2);font-size:12.5px">'+esc(r.quem)+(r.plus?', +'+r.plus+' nesta demonstração':'')+'</span></td><td class="n">'+(r.n+r.plus)+'</td><td><span class="path '+esc(r.cam)+'">'+esc(r.cam)+'</span></td><td>'+(inForum?'<span style="color:var(--neg-ink-2);font-size:12.5px">na pauta</span>':'<button class="linkneg" data-act="forum" data-d="'+esc(r.desc)+'">Levar ao fórum</button>')+'</td></tr>'; }).join('')
+   + '</tbody></table></div></div>'
+   + '<div class="stack" style="gap:12px"><div class="sbox"><h3>Folga que pode virar receita</h3><ul class="slist">'+idle.map(function(c){ var of = capOfertas(c).length; return '<li><b>'+esc(c.nome)+'</b>, '+esc(unit(c.un).nome)+'<br><span>'+(100-c.ocup)+'% livre. '+(of?'Já tem oferta publicada.':'Ainda sem oferta.')+'</span></li>'; }).join('')+'</ul></div>'
+   + '<div class="sbox"><h3>Onde o interno é único</h3><ul class="slist"><li><b>Injeção plástica, Jacto Portáteis</b><br><span>Venceu por competência no caso real da Solo USA, não por preço.</span></li><li><b>Visão computacional, Hub de Inovação</b><br><span>Conhece o produto Jacto e o dado de máquina, o que o mercado não vende.</span></li></ul></div></div></div>';
+}
+function alertsHTML(){
+  var out = [];
+  S.alertasSessao.forEach(function(a){ out.push('<li><span class="ic '+(a.tipo==='out'?'out':'')+'">'+icon(a.tipo==='gap'?'flag':'alert',16)+'</span><div>'+esc(a.texto)+'<small>'+esc(a.acao)+'</small><span class="src">nesta demonstração, '+relTime(a.t)+'</span></div></li>'); });
+  S.chamados.filter(function(c){ return c.urgencia && c.status==='aguardando_oferta'; }).forEach(function(c){ out.push('<li><span class="ic out">'+icon('bolt',16)+'</span><div>'+esc(unit(c.forn[0]).nome)+' tem um pedido em modo urgência: '+prazoTxt(c)+'.<small>'+c.id+', '+esc(c.titulo)+'. Champion notificado com prioridade.</small></div></li>'); });
+  out.push('<li><span class="ic out">'+icon('alert',16)+'</span><div>Ferramentaria da Jacto Agrícola perdeu 3 oportunidades internas por prazo no trimestre.<small>Ação recomendada: revisão de capacidade operacional com o Champion.</small><span class="src">ilustrativo</span></div></li>');
+  out.push('<li><span class="ic">'+icon('flag',16)+'</span><div>Ensaios de EMC: 4 consultas sem oferta interna em dois trimestres.<small>Pauta sugerida para o fórum Make/Buy/Partner.</small><span class="src">ilustrativo</span></div></li>');
+  if (!(S.capOfertas && S.capOfertas.c5)) out.push('<li><span class="ic">'+icon('info',16)+'</span><div>Parque de injetoras da Jacto Portáteis está 58% ocupado e ainda sem oferta publicada.<small>Ação recomendada: declarar preço, prazo e SLA por hora-máquina.</small><span class="src">ilustrativo</span></div></li>');
+  return out.join('');
+}
+function negGo(where){
+  if (where==='estrategico'){ UI.negMode='est'; UI.negTile=null; render(); return; }
+  if (where==='ch-done'){ UI.chF='concluidos'; go('chamados'); return; }
+  if (where==='ch-out'){ UI.chF='fora'; go('chamados'); return; }
+  if (where==='ch-run'){ UI.chF='andamento'; go('chamados'); return; }
+  if (where==='cap-folga'){ UI.capF = {tipo:'', folga:true}; go('capacidades'); return; }
+  go(where);
+}
+
+/* ---------- camadas: modais e gaveta ---------- */
+var lastFocus = null;
+function openLayer(html){ lastFocus = document.activeElement; var l = $('#layer'); l.innerHTML = html; l.classList.add('open'); var f = l.querySelector('input,textarea,select,button:not(.icon-btn)') || l.querySelector('button'); if (f) setTimeout(function(){ try { f.focus(); } catch(e){} }, 30); }
+function closeLayer(silent){ var l = $('#layer'); if (!l.classList.contains('open')) return; l.classList.remove('open'); l.innerHTML = ''; UI.brief = null; if (!silent && lastFocus && document.body.contains(lastFocus)) try { lastFocus.focus(); } catch(e){} }
+function openSvc(id){
+  var s = svc(id); if (!s) return; var u = unit(s.un);
+  var hist = S.chamados.filter(function(c){ return (c.refs||[c.ref]).indexOf(id)>=0; });
+  openLayer('<div class="overlay" data-act="close"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dw-t">'
+   + '<div class="dlg-head"><div><div class="card-un">'+unTag(s.un)+(s.area?' <span class="tag">'+esc(s.area)+'</span>':'')+'</div><h2 id="dw-t" style="margin-top:8px">'+esc(s.nome)+'</h2></div><button class="icon-btn" data-act="close" aria-label="Fechar">'+icon('x',16)+'</button></div>'
+   + '<p>'+esc(s.desc)+'</p>'+specDl(s)
+   + '<dl class="kv"><dt>Responsável</dt><dd>'+esc(champ(s.un))+'</dd><dt>Reputação</dt><dd>'+repTxt(s.rep)+'</dd><dt>Unidade</dt><dd>'+esc(u.nome)+', '+PAISES[u.pais]+'</dd></dl>'
+   + (s.caso?'<p class="evid">Caso real: a Jacto Portáteis estabilizou um processo de injeção da Solo USA, com redução de custo na casa de centenas de milhares de dólares.</p>':'')
+   + (hist.length?'<div><h3 style="font-size:15px;margin-bottom:6px">Chamados deste serviço</h3><div class="rows">'+hist.map(function(c){ return chRow(c,false); }).join('')+'</div></div>':'')
+   + '<div class="btns"><button class="btn btn-primary" data-act="open-brief" data-refs="'+s.id+'">Abrir chamado</button></div></aside>');
+}
+function openBrief(refs){
+  refs = refs.filter(function(r){ return !!refItem(r); }); if (!refs.length) return;
+  var forn = []; refs.forEach(function(r){ var k = refUn(r); if (forn.indexOf(k)<0) forn.push(k); });
+  var m = UI.match && UI.view==='match' ? UI.match : null;
+  var b = (m && m.brief) || {};
+  var dem = m ? m.un : (UI.composeUn || personaUn());
+  if (forn.indexOf(dem)>=0 && forn.length===1){ var alt = UNITS.filter(function(u){ return u.id!==forn[0]; })[0]; dem = S.persona==='precisa' ? (personaUn()!==forn[0]?personaUn():alt.id) : alt.id; }
+  var titulo = b.titulo || (m && m.r && m.r.entendimento ? m.r.entendimento.split(':')[0].slice(0,70) : refName(refs[0]));
+  var desc = m ? m.text + (m.r && m.r.idioma && m.r.entendimento ? '\n\nTradução da IA: '+m.r.entendimento : '') : '';
+  UI.brief = {refs:refs, forn:forn};
+  var perg = m && m.r && m.r.perguntas && m.r.perguntas.length ? '<div class="note blue">'+icon('spark',16)+'<div><b>A IA sugere responder</b><br>'+m.r.perguntas.map(esc).join('<br>')+'</div></div>' : '';
+  openLayer('<div class="overlay" data-act="close"></div><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t">'
+   + '<div class="dlg-head"><div><h2 id="dlg-t">'+(refs[0].charAt(0)==='c'?'Pedir proposta':'Abrir chamado')+'</h2><p class="dlg-sub">Para '+forn.map(unTag).join(' + ')+'<br>'+esc(refs.map(refName).join(' + '))+'</p></div><button class="icon-btn" data-act="close" aria-label="Fechar">'+icon('x',16)+'</button></div>'
+   + '<div id="b-cross"></div>'
+   + '<div class="f"><label for="b-t">Título</label><input id="b-t" class="input" value="'+esc(titulo)+'"></div>'
+   + '<div class="f"><label for="b-d">O que precisa</label><textarea id="b-d" class="input">'+esc(desc)+'</textarea></div>'
+   + '<div class="form-grid"><div class="f"><label for="b-un">Pedido de</label><select id="b-un" class="input">'+unitOptions(dem)+'</select></div>'
+   + '<div class="f"><label for="b-p">Prazo desejado</label><input id="b-p" class="input" value="'+esc(b.prazo||'')+'" placeholder="ex.: 6 semanas"></div>'
+   + '<div class="f"><label for="b-v">Volume ou escopo</label><input id="b-v" class="input" value="'+esc(b.volume||'')+'" placeholder="ex.: 120 peças"></div>'
+   + '<div class="f"><label for="b-a">Critério de aceite</label><input id="b-a" class="input" placeholder="Como você vai saber que ficou bom?"></div></div>'
+   + perg
+   + '<label class="switch"><input type="checkbox" id="b-u"><b>Modo urgência</b><small>O Champion é notificado na hora e tem 48 h. Sem resposta, a cotação externa é liberada e o atraso vira GAP.</small></label>'
+   + '<div class="quality"><div class="meter" id="b-meter">'+'<i></i><i></i><i></i><i></i><i></i>'+'</div><p id="b-q"></p><small>Quem entrega avalia a clareza do pedido. Briefing vago também tira reputação.</small></div>'
+   + '<div class="dlg-foot"><button class="btn btn-ghost" data-act="close">Cancelar</button><button class="btn btn-primary" data-act="brief-submit">'+(refs[0].charAt(0)==='c'?'Pedir proposta':'Abrir chamado')+'</button></div></div>');
+  updateBrief();
+}
+function briefScore(){
+  var v = function(id){ var el = $('#'+id); return el ? el.value.trim() : ''; };
+  var items = [['título', v('b-t').length>=8], ['descrição com mais detalhe', v('b-d').length>=60], ['prazo', !!v('b-p')], ['volume ou escopo', !!v('b-v')], ['critério de aceite', !!v('b-a')]];
+  return {n:items.filter(function(x){ return x[1]; }).length, falta:items.filter(function(x){ return !x[1]; }).map(function(x){ return x[0]; })};
+}
+function updateBrief(){
+  var sc = briefScore(), m = $('#b-meter'); if (!m) return;
+  Array.prototype.forEach.call(m.children, function(i, k){ i.classList.toggle('on', k<sc.n); });
+  $('#b-q').textContent = 'Briefing '+sc.n+' de 5'+(sc.falta.length?'. Falta: '+sc.falta.join(', ')+'.':'. Completo.');
+  var dem = $('#b-un').value, cb = $('#b-cross');
+  if (cb && UI.brief) cb.innerHTML = crossBorder(dem, UI.brief.forn) ? '<div class="note warn">'+icon('globe',16)+'<span>Transação entre países: o preço passa pela Controladoria por causa das regras de preço de transferência.</span></div>' : '';
+}
+function submitBrief(){
+  var B = UI.brief; if (!B) return;
+  var t = $('#b-t').value.trim(), d = $('#b-d').value.trim(), dem = $('#b-un').value, urg = $('#b-u').checked;
+  if (t.length<4){ toast('Dê um título ao chamado.'); $('#b-t').focus(); return; }
+  if (B.forn.indexOf(dem)>=0 && B.forn.length===1){ toast('A unidade que pede não pode ser a mesma que entrega.'); $('#b-un').focus(); return; }
+  var sc = briefScore(), now = Date.now(), id = 'CH-'+String(S.seq++).padStart(4,'0');
+  var ch = mk({id:id, titulo:t, descricao:d, dem:dem, forn:B.forn.slice(), ref:B.refs[0], refs:B.refs.slice(), status:'aguardando_oferta', criado:now, urgencia:urg, prazoOferta: urg ? now+48*HOUR : addBiz(now,5),
+    briefing:{prazo:$('#b-p').value.trim(), volume:$('#b-v').value.trim(), aceite:$('#b-a').value.trim(), nota:sc.n}, origem:UI.match?UI.match.source:'catalogo'});
+  var fn = unNames(B.forn);
+  ch.eventos.push({t:now, quem:unit(dem).nome, texto:'Chamado aberto para '+fn+'. Briefing '+sc.n+' de 5.'});
+  ch.eventos.push({t:now, quem:'ELEVA Hub', sys:true, texto: urg ? 'Modo urgência: Champion notificado com prioridade, 48 h para responder.' : 'Direito de primeira oferta: 5 dias úteis para a proposta, até '+fmtDate(ch.prazoOferta)+'.'});
+  S.chamados.unshift(ch);
+  log('aberto', id+' aberto: '+unit(dem).nome+' consultou '+fn+'.');
+  UI.lastAdvance = {id:id, elo:1};
+  save(); closeLayer(true); go('chamado',{ch:id});
+  toast(id+' aberto. '+fn+(B.forn.length>1?' têm ':' tem ')+(urg?'48 h':'5 dias úteis')+' para a primeira oferta.');
+}
+function openDeclare(capId){
+  var c = cap(capId); if (!c) return;
+  openLayer('<div class="overlay" data-act="close"></div><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dc-t">'
+   + '<div class="dlg-head"><div><h2 id="dc-t">Declarar oferta</h2><p class="dlg-sub">'+unTag(c.un)+', '+esc(c.nome)+'</p></div><button class="icon-btn" data-act="close" aria-label="Fechar">'+icon('x',16)+'</button></div>'
+   + '<p style="color:var(--ink-2)">Com preço, prazo e tempo de resposta publicados, a capacidade passa a aparecer na busca como serviço e pode ser comparada com o mercado.</p>'
+   + '<div class="f"><label for="d-n">Nome do serviço</label><input id="d-n" class="input" value="Injeção de peças plásticas em lotes pequenos e pilotos"></div>'
+   + '<div class="form-grid"><div class="f"><label for="d-v">Preço</label><input id="d-v" class="input" type="number" min="0" step="any" value="190"></div><div class="f"><label for="d-por">Unidade de preço</label><input id="d-por" class="input" value="por hora-máquina"></div>'
+   + '<div class="f"><label for="d-p">Prazo típico</label><input id="d-p" class="input" value="2 semanas"></div><div class="f"><label for="d-r">Responde em</label><input id="d-r" class="input" value="2 dias úteis"></div></div>'
+   + '<p class="small muted">Valores sugeridos são exemplo. O custo por entregável sai da Controladoria.</p>'
+   + '<div class="dlg-foot"><button class="btn btn-ghost" data-act="close">Cancelar</button><button class="btn btn-primary" data-act="declare-submit" data-id="'+c.id+'">Publicar no catálogo</button></div></div>');
+}
+function submitDeclare(capId){
+  var c = cap(capId); if (!c) return;
+  var nome = $('#d-n').value.trim(), v = parseFloat($('#d-v').value), por = $('#d-por').value.trim(), pz = $('#d-p').value.trim(), r = $('#d-r').value.trim();
+  if (!nome || !v || !pz){ toast('Preencha nome, preço e prazo.'); return; }
+  var id = 's'+(SERVICES.length + S.novosServicos.length + 1);
+  S.novosServicos.push({id:id, un:c.un, nome:nome, desc:c.desc.replace(' Ainda sem preço, prazo e SLA declarados.',''), preco:{v:v, m:'BRL', por:por||'por escopo'}, prazo:pz, resp:r||'2 dias úteis', rep:{entregas:0}, novo:true, tags:c.tags.concat(['injeção','injecao','peças','pecas'])});
+  S.capOfertas[c.id] = id;
+  log('oferta', unit(c.un).nome+' publicou “'+nome+'” com preço, prazo e SLA.');
+  save(); closeLayer(true); render(); toast('Oferta publicada. Agora aparece em Serviços e na busca.');
+}
+
+/* ---------- toast ---------- */
+var toastT = null;
+function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 3600); }
+
+/* ---------- eventos ---------- */
+var ACT = {
+  nav:function(el, e){ e.preventDefault(); if (el.dataset.view==='inicio' && UI.view==='match') UI.match = null; go(el.dataset.view); },
+  persona:function(el){ setPersona(el.dataset.p); },
+  scenario:function(el){ var s = null; SCENARIOS.forEach(function(x){ if (x.id===el.dataset.id) s = x; }); if (!s) return; UI.scenario = s.id; UI.composeText = s.texto; UI.composeUn = s.un; render(); var ta = $('#ask'); if (ta) ta.focus(); },
+  search:function(){ doSearch(); },
+  'stop-search':function(){ if (UI.match && UI.match.ctl) UI.match.ctl.abort(); },
+  'open-brief':function(el){ openBrief(el.dataset.refs.split(',')); },
+  svc:function(el){ openSvc(el.dataset.id); },
+  declare:function(el){ openDeclare(el.dataset.id); },
+  'declare-submit':function(el){ submitDeclare(el.dataset.id); },
+  'register-gap':function(){ registerGapFromMatch(); },
+  ch:function(el){ go('chamado',{ch:el.dataset.id}); },
+  close:function(){ closeLayer(); },
+  'brief-submit':function(){ submitBrief(); },
+  'prop-submit':function(el){ submitProposal(el.dataset.id); },
+  'prop-decline':function(el){ liberarExterno(el.dataset.id,'sem_capacidade'); },
+  'prop-expire':function(el){ liberarExterno(el.dataset.id,'prazo'); },
+  'dec-in':function(el){ decideInterno(el.dataset.id); },
+  'dec-out-show':function(){ var f = $('#out-form'); if (f){ f.hidden = false; var r = f.querySelector('input'); if (r) r.focus(); } },
+  'dec-out':function(el){ decideExterno(el.dataset.id); },
+  deliver:function(el){ registrarEntrega(el.dataset.id); },
+  star:function(el){ setStar(el); },
+  rate:function(el){ registrarAvaliacao(el.dataset.id); },
+  'filter-ch':function(el){ UI.chF = el.dataset.f; render(); },
+  'serv-un':function(el){ UI.servF = {q:'', un:el.dataset.un, pais:''}; go('servicos'); },
+  'cap-tipo':function(el){ UI.capF.tipo = el.dataset.t; render(); },
+  'neg-mode':function(el){ UI.negMode = el.dataset.m; UI.negTile = null; render(); },
+  'neg-tile':function(el){ UI.negTile = UI.negTile===el.dataset.t ? null : el.dataset.t; render(); var x = document.querySelector('.explain'); if (x && x.scrollIntoView) x.scrollIntoView({block:'nearest', behavior:'smooth'}); },
+  'neg-go':function(el){ negGo(el.dataset.go); },
+  forum:function(el){ S.forum = S.forum || []; S.forum.push(el.dataset.d); log('forum', 'Pauta do fórum Make/Buy/Partner: '+el.dataset.d+'.'); save(); render(); toast('Pauta adicionada ao próximo fórum Make/Buy/Partner.'); },
+  reset:function(){ if (!confirm('Reiniciar a demonstração? Chamados criados e decisões desta sessão serão apagados.')) return; try { localStorage.removeItem(STORE_KEY); } catch(e){} S = seedState(); UI.match = null; UI.composeText = ''; UI.scenario = null; UI.composeUn = null; UI.chF = 'todos'; UI.negTile = null; UI.negMode = 'op'; save(); go('inicio'); toast('Demonstração reiniciada.'); }
+};
+document.addEventListener('click', function(e){ var el = e.target.closest('[data-act]'); if (!el) return; var f = ACT[el.dataset.act]; if (f) f(el, e); });
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if (t.id==='ask'){ UI.composeText = t.value; if (UI.scenario){ var s = null; SCENARIOS.forEach(function(x){ if (x.id===UI.scenario) s = x; }); if (!s || s.texto!==t.value){ UI.scenario = null; Array.prototype.forEach.call(document.querySelectorAll('.chip[data-act="scenario"]'), function(c){ c.setAttribute('aria-pressed','false'); }); } } }
+  if (t.id==='sv-q'){ UI.servF.q = t.value; renderServGrid(); }
+  if (t.id==='e-v'){ var ch = chById(UI.chamadoId); var d = $('#diff'); if (ch && d) d.innerHTML = diffTxt(ch.proposta, t.value); }
+  if (t.id==='just' || t.name==='mot'){ checkOut(); }
+  if (/^b-/.test(t.id)) updateBrief();
+});
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if (t.id==='ask-un') UI.composeUn = t.value;
+  if (t.id==='sv-un'){ UI.servF.un = t.value; renderServGrid(); }
+  if (t.id==='sv-pais'){ UI.servF.pais = t.value; renderServGrid(); }
+  if (t.id==='cap-folga'){ UI.capF.folga = t.checked; renderCapGrid(); }
+  if (t.name==='mot') checkOut();
+  if (t.id==='persona-sel') setPersona(t.value);
+  if (/^b-/.test(t.id)) updateBrief();
+});
+function checkOut(){ var b = $('#dec-out-btn'); if (!b) return; var mot = document.querySelector('input[name="mot"]:checked'), j = ($('#just')||{}).value || ''; b.disabled = !(mot && j.trim().length>=20); }
+document.addEventListener('keydown', function(e){
+  if (e.key==='Escape' && $('#layer').classList.contains('open')) closeLayer();
+  if (e.key==='Enter' && (e.metaKey||e.ctrlKey) && e.target.id==='ask') doSearch();
+});
+function fromHash(){
+  var h = (location.hash||'').slice(1);
+  if (VIEWS.indexOf(h)>=0){ UI.view = h; return true; }
+  if (/^ch-\d+$/i.test(h) && chById(h.toUpperCase())){ UI.view = 'chamado'; UI.chamadoId = h.toUpperCase(); return true; }
+  return false;
+}
+window.addEventListener('hashchange', function(){ if (fromHash()) render(); });
+
+fromHash();
+initAI();
+render();
+})();
+</script>
+</body>
+</html>
